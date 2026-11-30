@@ -39,9 +39,26 @@
     margin: 0 auto;
     padding: 24px 20px 64px;
   }
+  .topbar {
+    position: sticky;
+    top: 0;
+    z-index: 10;
+    background: #d1ebf7;
+  }
+  .topbar .lang {
+    max-width: 760px;
+    margin: 0 auto;
+    padding: 8px 20px;
+  }
+  .topbar a {
+    color: #222222;
+  }
   .lang {
     text-align: right;
     font-size: 14px;
+  }
+  .lang a + a {
+    margin-left: 16px;
   }
   h1 {
     font-size: 30px;
@@ -116,9 +133,12 @@
 </head>
 <body>
 
+<div class="topbar">
+<div class="lang"><a href="https://docs.google.com/forms/d/e/1FAIpQLSfLIjw6GaHwc3T3RkxD3VKMWwfL4PcKg8iNzntNHFuumkna7w/viewform">お問い合わせ</a><a href="en/">English</a></div>
+</div>
+
 <header class="banner">
 <div class="wrap">
-<div class="lang"><a href="en/">English</a></div>
 <h1>原田 佳枝<span class="en-name">Kae Harada</span></h1>
 <p class="affil">
 長崎大学大学院医歯薬学総合研究科 歯科補綴学分野 准教授<br>
