@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>入れ歯の清掃方法</title>
-<meta name="description" content="上顎の総義歯の3Dモデルで、入れ歯の清掃を試せるページ。赤紫色に着色したデンチャープラークを義歯用ブラシでこすり、義歯洗浄剤を使い、すすぐ。回転させて粘膜面と歯の面の両方を見られる。Denture cleaning, 3D complete denture simulator.">
+<meta name="description" content="上顎の全部床義歯の3Dモデルで、入れ歯の清掃を試せるページ。赤紫色に着色したデンチャープラークを義歯用ブラシでこすり、義歯洗浄剤を使い、すすぐ。回転させて粘膜面と歯の面の両方を見られる。Denture cleaning, 3D complete denture simulator.">
 <style>
 :root{color-scheme:light;--ink:#1d2b2c;--sub:#4c5f60;--stain:#b0145a;--paper:#fff}
 *{box-sizing:border-box;min-width:0}
@@ -38,7 +38,7 @@ a{color:inherit}
 @media(max-width:520px){#dock button{padding:0 11px;font-size:14.5px}#dock .next{margin-left:3px}}
 </style>
 <main id="hero">
-<canvas id="c" role="img" aria-label="上顎の総義歯の立体模型。デンチャープラークを赤紫色に着色している"></canvas>
+<canvas id="c" role="img" aria-label="上顎の全部床義歯の立体模型。デンチャープラークを赤紫色に着色している"></canvas>
 <h1>入れ歯の清掃方法</h1>
 <div id="kit"><h2>今回使うもの</h2><p>義歯の汚れ<br class="n">（デンチャープラーク）を<br>赤紫色に着色した義歯</p><p>義歯用ブラシ</p><p>義歯洗浄剤<br class="n">（泡タイプ）</p><p>義歯洗浄剤<br class="n">（錠剤）</p></div>
 <p id="rate" hidden>赤紫色に着色した汚れの残存度<span id="pct" role="img"></span><strong id="done" hidden>よくできました</strong><button id="find" hidden>残っている所を見る</button></p>
@@ -58,7 +58,7 @@ footer{max-width:1080px;margin:auto;padding:30px max(5vw,20px) 60px;font-size:14
 #kit br.n{display:none}@media(max-width:520px){#kit br.n{display:inline}}
 @media(max-width:400px){#rate{max-width:44vw;top:52px;font-size:14px}#fast{font-size:12.5px}#fast b{font-size:15px;padding:3px 11px}#kit p{font-size:12px}#dock button{padding:0 9px;font-size:13.5px}}
 @media(max-width:340px){#kit p{font-size:10.8px}#fast{font-size:11px;right:12px}#rate #pct{grid-template-columns:repeat(5,22px)}}
-.embed{overflow:hidden}.embed #text,.embed footer,.embed #hero h1{display:none}.embed #rate{top:12px}.embed #kit h2{top:14px}@media(max-aspect-ratio:19/20){.embed #dock:has(#start){left:auto;right:12px;bottom:auto;top:10px;transform:none}.embed #kit h2{top:20px}}.embed #hero{height:100vh;height:100svh;min-height:0}
+.embed{overflow:hidden}.embed #text,.embed footer,.embed #hero h1{display:none}.embed #rate{top:12px}.embed #kit h2{top:14px}@media(max-aspect-ratio:19/20){.embed #dock:has(#start){bottom:12px}.embed #dock:has(#start) #start{font-size:19px;padding:0 40px}.embed #kit h2{top:20px}}@media(max-width:520px) and (max-height:450px){.embed #rate{top:9px;max-width:none;font-size:13px}.embed #rate #pct{grid-template-columns:repeat(10,17px);gap:0 3px;margin-top:4px}.embed #turn{top:auto;bottom:116px;right:4px;font-size:15px}.embed #find{margin-top:0;padding:2px 0;min-height:34px;font-size:13px}.embed #fast{top:50px}.embed #rate #done{font-size:17px;margin-top:3px}.embed #cap{bottom:76px;padding:0 4px;font-size:14px;line-height:1.6}.embed #cap span{display:inline-block}.embed #dock{bottom:10px}}.embed #hero{height:100vh;height:100svh;min-height:0}
 </style>
 <script>if(/[?&]embed\b/.test(location.search))document.documentElement.classList.add('embed')</script>
 <article id="text">
@@ -241,7 +241,7 @@ function ui(){
  $('done').hidden=rem>CLEAN||step!==2||busy||toRinse()>.1; // すすぎ終わり、汚れも残っていないときだけ出す
  $('find').hidden=busy||step<0||step>1||(step===1&&!rubbed)||!(rem>CLEAN&&rem<10);
  if(c&&!c.endsWith('。'))c+='。';
- if($('cap').textContent!==c)$('cap').textContent=c;if($('dock').dataset.h!==d){$('dock').innerHTML=d;$('dock').dataset.h=d}need=true}
+ if($('cap').textContent!==c)$('cap').replaceChildren(...(c.match(/[^。]+。?/g)||[]).map(x=>{const e=document.createElement('span');e.textContent=x;return e}));if($('dock').dataset.h!==d){$('dock').innerHTML=d;$('dock').dataset.h=d}need=true}
 const ease=t=>t*t*(3-2*t);
 function run(ms,f,end){if(calm)ms=Math.min(ms,300);busy=true;job={t0:performance.now(),ms,f,end};ui()}
 const v3=()=>new THREE.Vector3(),tmp=v3(),tq=new THREE.Quaternion(),tm=new THREE.Matrix4();
@@ -323,16 +323,16 @@ let lineup=true;const look=(a,b,k)=>{cam.position.lerpVectors(a.p,b.p,k);cam.loo
 const kit=[...document.querySelectorAll('#kit p')];
 const range=n=>{const c=sun.shadow.camera;c.left=c.bottom=-n;c.right=c.top=n;c.updateProjectionMatrix()};
 function arrange(){const tall=cam.aspect<.7,f=-34,put=(x,z)=>{const a=.2;bottle.rotation.y=a;bottle.position.set(x-44*Math.cos(a),f+60,z+44*Math.sin(a))};
- if(tall){LD.set(0,f+15,92);put(-26,-98);brush.position.set(-44,f+7,8);tabs[0].position.set(24,f+2.4,-98);tabs[1].position.set(44,f+2.4,-88)}
+ if(tall){LD.set(0,f+15,89);put(-26,-104);brush.position.set(-44,f+7,8);tabs[0].position.set(24,f+2.4,-104);tabs[1].position.set(44,f+2.4,-94)}
  else{const c=cam.aspect<.95?1:0;LD.set(-58,f+15,c?-46:4);put(18+c*8,-42-c*30);brush.position.set(0,f+7,46+c*62);tabs[0].position.set(60+c*8,f+2.4,-46-c*30);tabs[1].position.set(82+c*8,f+2.4,-36-c*30)}
  brush.quaternion.setFromAxisAngle(V(1,0,0),-Math.PI/2);head.rotation.set(0,0,0);head.position.set(0,0,0);bottle.visible=brush.visible=true;blob.visible=false;pump.position.y=0;den.position.copy(LD);
- const d=tall?(cam.aspect>.55?172:152)/(2*Math.tan(14*Math.PI/180)*cam.aspect):Math.max(300,(cam.aspect<.95?256:226)/(2*Math.tan(14*Math.PI/180)*cam.aspect));const em=document.documentElement.classList.contains('embed');CW.t.set(tall?0:cam.aspect<.95?18:9,f+14,(tall?18:4)+(em?(tall?(cam.aspect>.55?0:12):cam.aspect<.95?24:-5):0));CW.p.set(CW.t.x,CW.t.y+d*.60,CW.t.z+d*.80);
+ const d=tall?(cam.aspect>.55?(document.documentElement.classList.contains('embed')?190:172):152)/(2*Math.tan(14*Math.PI/180)*cam.aspect):Math.max(300,(cam.aspect<.95?256:226)/(2*Math.tan(14*Math.PI/180)*cam.aspect));const em=document.documentElement.classList.contains('embed');CW.t.set(tall?0:cam.aspect<.95?18:9,f+14,(tall?18:4)+(em?(tall?(cam.aspect>.55?17:12):cam.aspect<.95?24:-5):0));CW.p.set(CW.t.x,CW.t.y+d*.60,CW.t.z+d*.80);
  CC.t.copy(LD).add(V(0,1,3));const c=Math.max(82,70/Math.min(1,cam.aspect));CC.p.copy(CC.t).add(V(0,c*.74,c*.67))}
 // 文字は、それぞれの物の真下、中央に置く
 const shown=o=>{const b=[1e9,-1e9,-1e9];o.updateWorldMatrix(true,true);o.traverse(m=>{if(!m.isMesh||m.isInstancedMesh||!m.visible||m===blob||m===foam||mounds.some(d=>d.m===m))return;const g=m.geometry.attributes.position,s=Math.max(1,Math.floor(g.count/1500));for(let i=0;i<g.count;i+=s){const q=tmp.fromBufferAttribute(g,i).applyMatrix4(m.matrixWorld).project(cam);b[0]=Math.min(b[0],q.x);b[1]=Math.max(b[1],q.x);b[2]=Math.max(b[2],-q.y)}});return b};
 function tags(){const w=cv.clientWidth,h=cv.clientHeight;cam.updateMatrixWorld();const T=tabs.map(shown),B=[shown(den),shown(brush),shown(bottle),[Math.min(T[0][0],T[1][0]),Math.max(T[0][1],T[1][1]),Math.max(T[0][2],T[1][2])]];
  kit.forEach((e,i)=>{const b=B[i];e.style.transform=`translate(${((b[0]+b[1]+2)/4*w).toFixed(1)}px,${((b[2]+1)/2*h+(i===1?14:8)).toFixed(1)}px) translateX(-50%)`})}
-function size(){const w=cv.clientWidth,h=cv.clientHeight;R3.setPixelRatio(Math.min(devicePixelRatio||1,2));R3.setSize(w,h,false);cam.aspect=w/h;const d=Math.max(172,150/Math.min(1,cam.aspect)*1.14);CN.p.set(0,d*.70,d*.74);CN.t.set(0,-13,2);cam.updateProjectionMatrix();if(lineup){if(!busy){arrange();look(CW,CW,0);tags()}}else look(CN,CN,0);need=true}
+function size(){const w=cv.clientWidth,h=cv.clientHeight;R3.setPixelRatio(Math.min(devicePixelRatio||1,2));R3.setSize(w,h,false);cam.aspect=w/h;const mini=document.documentElement.classList.contains('embed')&&h<450&&w<520,d=Math.max(172,150/Math.min(1,cam.aspect)*(mini?1.24:1.14)),z=mini?10:2;CN.p.set(0,d*.70,d*.74+z-2);CN.t.set(0,-13,z);cam.updateProjectionMatrix();if(lineup){if(!busy){arrange();look(CW,CW,0);tags()}}else look(CN,CN,0);need=true}
 function intro(){$('kit').hidden=true;$('cap').className='on';const L=V().copy(LD),cl=x=>Math.min(1,Math.max(0,x));
  run(5600,k=>{const a=ease(cl(k/.36)),b=ease(cl((k-.66)/.34));
   if(k>.40){bottle.visible=brush.visible=false;tabs.forEach(t=>t.visible=false);lineup=false}
