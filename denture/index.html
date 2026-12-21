@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>入れ歯の清掃の基本</title>
+<title>入れ歯清掃</title>
 <meta name="description" content="上顎の総義歯の3Dモデルで、入れ歯の清掃を試せるページ。赤紫色に着色したデンチャープラークを義歯用ブラシでこすり、義歯洗浄剤を使い、すすぐ。回転させて粘膜面と歯の面の両方を見られる。Denture cleaning, 3D complete denture simulator.">
 <style>
 :root{color-scheme:light;--ink:#1d2b2c;--sub:#4c5f60;--stain:#b0145a;--paper:#fff}
@@ -39,8 +39,8 @@ a{color:inherit}
 </style>
 <main id="hero">
 <canvas id="c" role="img" aria-label="上顎の総義歯の立体模型。デンチャープラークを赤紫色に着色している"></canvas>
-<h1>入れ歯の清掃の基本</h1>
-<div id="kit"><h2>今回使うもの</h2><p>義歯の汚れ（デンチャープラーク）を<br>赤紫色に着色した義歯</p><p>義歯用ブラシ</p><p>義歯洗浄剤（泡タイプ）</p><p>義歯洗浄剤（錠剤）</p></div>
+<h1>入れ歯清掃</h1>
+<div id="kit"><h2>今回使うもの</h2><p>義歯の汚れ<br class="n">（デンチャープラーク）を<br>赤紫色に着色した義歯</p><p>義歯用ブラシ</p><p>義歯洗浄剤<br class="n">（泡タイプ）</p><p>義歯洗浄剤<br class="n">（錠剤）</p></div>
 <p id="rate" hidden>赤紫色に着色した汚れの残存度<span id="pct" role="img"></span><strong id="done" hidden>よくできました</strong><button id="find" hidden>残っている所を見る</button></p>
 <p id="fast" hidden><b><svg viewBox="0 0 26 16" aria-hidden="true"><path d="M1 1l11 7-11 7zM13 1l11 7-11 7z"/></svg>早送り中</b>実際には、もっと時間を<br>かけてこする必要がある。</p>
 <button id="turn" hidden>裏返す</button>
@@ -55,6 +55,7 @@ a{color:inherit}
 #text p+p{margin-top:12px}
 footer{max-width:1080px;margin:auto;padding:30px max(5vw,20px) 60px;font-size:14.5px;line-height:1.9;color:var(--sub)}
 @media(max-width:640px){#text{grid-template-columns:minmax(0,1fr)}}
+#kit br.n{display:none}@media(max-width:520px){#kit br.n{display:inline}}
 @media(max-width:400px){#rate{max-width:44vw;top:52px;font-size:14px}#fast{font-size:12.5px}#fast b{font-size:15px;padding:3px 11px}#kit p{font-size:12px}#dock button{padding:0 9px;font-size:13.5px}}
 @media(max-width:340px){#kit p{font-size:10.8px}#fast{font-size:11px;right:12px}#rate #pct{grid-template-columns:repeat(5,22px)}}
 .embed{overflow:hidden}.embed #text,.embed footer,.embed #hero h1{display:none}.embed #hero{height:100vh;height:100svh;min-height:0}
@@ -64,12 +65,11 @@ footer{max-width:1080px;margin:auto;padding:30px max(5vw,20px) 60px;font-size:14
 <p class="w">デンチャープラークは、入れ歯の表面に形成されるバイオフィルムです。細菌やカンジダ（カビの仲間）などの微生物と、微生物が作り出す物質からできています。入れ歯の下の粘膜に起こる炎症（義歯性口内炎）の原因の一つで、口臭や誤嚥性肺炎にも関わります。入れ歯の清掃は、義歯用ブラシ（ブラシ）などを使用する機械的清掃と、義歯洗浄剤（洗浄剤）を使用する化学的洗浄の組み合わせが基本です。</p>
 <section><h2>機械的清掃</h2><p>デンチャープラークをこすって落とします。ブラシの大きな毛束で、人工歯やピンク色の歯ぐきの部分など、広い面を洗います。小さな毛束で、歯と歯のすき間、裏側のくぼみ、部分入れ歯のバネがある義歯の場合はその内側など、細かい部分を洗います。毛先が届かない部分には、汚れが残ります。</p><p>落として割らないように、洗面器に水を張るか、マットなどを敷いた上で、流水の下でこすり洗いをします。流水の下でこすると、取れた汚れが残りにくくなります。歯みがき粉は使いません。研磨剤で入れ歯の表面に傷がつき、かえって汚れが付きやすくなるためです。歯みがき粉ではなく、泡タイプ義歯洗浄剤など、必ず義歯用の製品を使用しましょう。</p></section>
 <section><h2>化学的洗浄</h2><p>義歯洗浄剤には、義歯の汚れを除去したり、取れやすくしたり、微生物を減らしたりする働きがあります。ブラシの届かない所まで成分が行き渡ります。ただし、厚く残った汚れの膜の奥には効果が十分ではないため、洗浄剤の使用の前にブラシで汚れを落としておきます。</p><p>浸漬タイプ義歯洗浄剤は、水やぬるま湯に溶かして、入れ歯をつけておくタイプの洗浄剤です。錠剤や粉末などがあります。つけるだけでは、汚れは完全には落ちません。つけた後にも、ブラシでこすり洗いをします。</p><p>泡タイプ洗浄剤は、泡をのせるだけでは汚れは落ちません。ブラシで泡を全体に広げながら、こすり洗いをします。</p><p>どちらのタイプも、こすり洗いの後に、流水でよくすすぎます。</p></section>
-<section><h2>毎食後と寝る前</h2><p>毎食後は、入れ歯を外して、ブラシでこすり洗いをします。寝る前は、こすり洗いに加えて義歯洗浄剤を使います。</p></section>
+<section><h2>毎食後と寝る前</h2><p>毎食後は、入れ歯を外して、ブラシでこすり洗いをします。寝る前は、こすり洗いに加えて義歯洗浄剤を使います。泡タイプは、毎食後に使ってもかまいません。浸漬タイプ（錠剤）は、寝る前に使います。使用するタイミングは、製品情報をよく見て従ってください。</p></section>
 <section><h2>夜間の保管</h2><p>入れ歯は乾燥させないことが大切です。洗浄剤につける時間は、製品の指定を守ります。指定の時間が寝ている時間より短い場合や、泡タイプを使った場合は、よくすすいでから、水を入れた容器で保管します。</p></section>
-<section><h2>軟質リライン材を使った入れ歯</h2><p>入れ歯の裏側にやわらかい材料（軟質リライン材）が使われている場合、かたいブラシでこすると表面を傷めることがあります。必ずかかりつけの歯科医院で使い方を確認してください。</p></section>
 <section><h2>ブラシの交換</h2><p>毛先が開いてきたら、汚れが落ちにくくなるため、交換の目安です。使った後は水でよく流し、乾かして保管します。</p></section>
 </article>
-<footer>洗浄剤の使用方法、使用頻度、併用の可否は、製品の表示に従ってください。分からないことは、かかりつけの歯科医院に相談してください。<br>デンチャープラークは、見やすいように赤紫色に着色して示しています。汚れの付き方と落ち方は説明用で、実測値ではありません。自動で義歯用ブラシを使用する場面は早送りで、実際にはもっと時間をかけて行う必要があります。<br>利益相反　このページの作成者のひとりは、泡タイプの義歯洗浄剤の特許の発明者です。<br>出典 <a href="https://www.denture--care.com">Denture Care Project</a></footer>
+<footer>洗浄剤の使用方法、使用頻度、併用の可否は、製品の表示に従ってください。分からないことは、かかりつけの歯科医院に相談してください。<br>デンチャープラークは、見やすいように赤紫色に着色して示しています。汚れの付き方と落ち方は説明用で、実測値ではありません。自動で義歯用ブラシを使用する場面は早送りで、実際にはもっと時間をかけて行う必要があります。<br>利益相反　このページの作成者のひとりは、泡タイプ義歯洗浄剤の特許の発明者です。<br>出典 <a href="https://www.denture--care.com">Denture Care Project</a></footer>
 
 <script src="https://cdn.jsdelivr.net/npm/three@0.147.0/build/three.min.js"></script>
 <script src="mesh30.js"></script>
@@ -187,16 +187,16 @@ const mounds=[];const addMound=(x,z,up,size)=>{const H=up?HU:HD,m=new THREE.Mesh
 const shapeMound=d=>{if(Math.abs(d.v-d.q)<.002)return;d.q=d.v;const k=d.size*Math.cbrt(d.v),sg=d.up?1:-1,g=d.m.geometry.attributes.position,b=moundGeo.attributes.position.array,c=d.m.position;for(let i=0;i<g.count;i++){const x=b[i*3]*k,z=b[i*3+2]*k*sg,h=surf(d.H,c.x+x,c.z+z)-c.y;const sl=Math.hypot(surf(d.H,c.x+x+1,c.z+z)-surf(d.H,c.x+x-1,c.z+z),surf(d.H,c.x+x,c.z+z+1)-surf(d.H,c.x+x,c.z+z-1))/2,e=.2+Math.min(1.3,sl*.9);let y=b[i*3+1]*k*sg;y=d.up?Math.max(y,h-e):Math.min(y,h+e);g.setXYZ(i,x,y,z)}g.needsUpdate=true;d.m.geometry.computeVertexNormals()};
 const setFoam=()=>{for(let i=0;i<nv;i++)fa.array[i]=Math.min(255,fm[i]*patch[i]*102);fa.needsUpdate=true;let any=0,ch=0;for(let i=0;i<NF;i++){const f=fo[i],w=Math.min(1,Math.max(0,(fm[f.i]-f.th)/.10));any=any||w>0;if(Math.abs(w-f.q)<.02&&(w>0||f.q===0))continue;f.q=w;ch=1;dum.position.set(f.x,f.y,f.z);dum.scale.setScalar(Math.max(1e-4,f.r*w));dum.updateMatrix();foam.setMatrixAt(i,dum.matrix)}if(ch)foam.instanceMatrix.needsUpdate=true;foam.visible=!!any;for(const d of mounds){d.m.visible=d.v>.01;if(d.m.visible)shapeMound(d)}};
 const clearFoam=()=>{fm.fill(0);worked.fill(0);load=0;for(const d of mounds)d.v=0;setFoam()};
-const V0=2.3; // かたまりの体積の係数
+const V0=4.4; // かたまりの体積の係数
 const foamLeft=()=>{let a=0,b=0;for(let i=0;i<nv;i+=3){a+=Math.min(1,fm[i]/.4)*area[i];b+=area[i]}return a/b+mounds.reduce((s,d)=>s+d.v,0)*.4};
 // ブラシが泡をすくい、泡のない所へ広げる
-const spread=(p,rad,wear,mm)=>{ // mm：動かした距離。その分だけ取って、その分だけ広げる
- if(step!==1||kind!=='foam')return;const cap=tuft==='big'?1500:350,full=i=>.9*(1-.80*worked[i]);
+const spread=(p,rad,wear,mm,n)=>{ // mm：動かした距離。その分だけ取って、その分だけ広げる
+ if(step!==1||kind!=='foam')return;const cap=tuft==='big'?4200:350,full=i=>.9*(1-.80*worked[i]);
  // かたまりは崩れて、一部はブラシに付き、残りは周りの床に広がる
  for(const d of mounds)if(d.v>0&&d.m.position.distanceTo(p)<rad*.8+d.size*Math.cbrt(d.v)*.7){const all=V0*d.size**3;
   if(!d.near){d.near=[];d.wa=0;for(let i=0;i<nv;i++){if(d.up?nor[i*3+1]<.15:nor[i*3+1]>-.15)continue;const q=Math.hypot(pos[i*3]-d.m.position.x,pos[i*3+2]-d.m.position.z)/(d.size*1.45);if(q<1){const g=(1-q*q);d.near.push([i,g]);d.wa+=g*area[i]}}}
   let t=Math.min(d.v,mm*.014);if(d.v-t<.10)t=d.v;d.v-=t;let vol=t*all;const a=Math.max(0,Math.min(vol*.5,cap-load));load+=a;vol-=a;for(const [i,g] of d.near)fm[i]=Math.min(1.5,fm[i]+g*vol/d.wa)}
- let need=0;const r2=rad*rad,hit=[];for(let i=0;i<nv;i++){const x=pos[i*3]-p.x,y=pos[i*3+1]-p.y,z=pos[i*3+2]-p.z,q=x*x+y*y+z*z;if(q>r2)continue;
+ let need=0;const r2=rad*rad,hit=[];for(let i=0;i<nv;i++){const x=pos[i*3]-p.x,y=pos[i*3+1]-p.y,z=pos[i*3+2]-p.z,q=x*x+y*y+z*z;if(q>r2||nor[i*3]*n.x+nor[i*3+1]*n.y+nor[i*3+2]*n.z<.35)continue; // ブラシの当たっている面だけ
   if(fm[i]>.05)worked[i]=Math.min(1,worked[i]+wear*(1-q/r2));const T=full(i);
   if(fm[i]>T){const e=(fm[i]-T)*Math.min(.3,mm*.02);fm[i]-=e;if(load<cap)load+=e*area[i]*.8}else{hit.push(i);need+=(T-fm[i])*area[i]}}
  if(need>0&&load>0){const k=Math.min(load*.12,need*Math.min(.12,mm*.011))/need;for(const i of hit)fm[i]+=(full(i)-fm[i])*k;load-=need*k}};
@@ -221,7 +221,7 @@ const bottle=new THREE.Group(),pump=new THREE.Group();{const m=(c,o={})=>new THR
 const blob=new THREE.Mesh(new THREE.SphereGeometry(1,18,12),new THREE.MeshPhysicalMaterial({color:0xffffff,roughness:.5,emissive:0x8fa9ab,emissiveIntensity:.32}));bottle.add(blob);bottle.visible=false;scene.add(bottle);
 // 泡をのせる道すじ：歯列に沿って一周。泡の粒ごとに、のる順番を決めておく
 const ring=u=>{const a=(-1+2*u)*Math.PI*.80,q=Math.abs(a);return new THREE.Vector3(Math.sin(a)*24,0,q<1.75?-11+Math.cos(a)*33:-11+Math.cos(1.75)*33-(q-1.75)*15)};
-const RP=Array.from({length:81},(_,i)=>ring(i/80));addMound(0,-5,true,14.9);addMound(0,-4,false,14.4); // 1プッシュで約半分。表と裏に1つずつ
+const RP=Array.from({length:81},(_,i)=>ring(i/80));addMound(0,-5,true,15.6); // 粘膜面に1プッシュだけ
 // 状態
 var step=-1,tuft='big',kind=null,busy=false,yaw=-.28,pitch=.12,ty=yaw,tp=pitch,job=null,need=true;
 const brushing=()=>step===0||(step===1&&!!kind&&!busy)||(step===1&&sweeping);var sweeping=false,rubbed=false,flow=0,again=false; // flow：浸漬後にすすいだ量
@@ -234,7 +234,7 @@ function ui(){
  if(step<0){c=busy?'赤紫色に着色しているのがデンチャープラーク':'';d=busy?'':B('start','はじめる',0,{n:1});$('dock').hidden=busy}else $('dock').hidden=false;
  if(step===0){c=busy?'流水の下でこすると、取れた汚れが残りにくい':w>.93?'赤紫色に着色しているのがデンチャープラーク。ブラシでこすって落とす':w>.08?'洗浄剤なしでは落ちにくい。同じ所を繰り返しこする':n>.4?'粘膜面のくぼみと歯の間にまだ残っている':n>.015?'大まかには落ちたが、細かい所に残っている。小さな毛束を使う':spots()>.25?'くぼみに点状に残っている。小さな毛束で何度もこする':'ほぼ落ちたが、数か所に点状に残っている。義歯洗浄剤も使う';d=B('big','大きな毛束',0,{p:tuft==='big'})+B('small','小さな毛束',0,{p:tuft==='small'})+B('auto','自動')+B('go','洗浄剤へ',0,{n:1})}
  if(step===1){const e=spots();
-  c=!kind?'残った汚れには、義歯洗浄剤も使う。使う種類を選ぶ':sweeping?(kind==='foam'?'泡をブラシで全体に広げながらこする':'浸漬で薄くなった汚れを、ブラシでこすって落とす'):busy?(kind==='foam'?'泡タイプの洗浄剤を適量のせる':'錠剤を入れた水に浸漬する。時間は製品の指定に従う'):!rubbed||rem>CLEAN||e>.02||w>.3||n>.015?rubbed?(kind==='foam'&&w>.05&&covered()<.85?'泡がまだ広がっていない所がある':w>.3?'広い面に残っている':'細かい所に残っている。小さな毛束を使う'):(kind==='foam'?'泡をのせただけでは落ちない。ブラシで全体に広げながらこする':'汚れは薄くなるが、完全には落ちない。この後、義歯用ブラシでこする'):'残っていた汚れも落ちた';
+  c=!kind?'残った汚れには、義歯洗浄剤も使う。使う種類を選ぶ':sweeping?(kind==='foam'?'泡をブラシで全体に広げながらこする':'浸漬で薄くなった汚れを、ブラシでこすって落とす'):busy?(kind==='foam'?'泡タイプ義歯洗浄剤を適量のせる':'錠剤を入れた水に浸漬する。時間は製品の指定に従う'):!rubbed||rem>CLEAN||e>.02||w>.3||n>.015?rubbed?(kind==='foam'&&w>.05&&covered()<.85?'泡がまだ広がっていない所がある':w>.3?'広い面に残っている':'細かい所に残っている。小さな毛束を使う'):(kind==='foam'?'泡をのせただけでは落ちない。ブラシで全体に広げながらこする':'汚れは薄くなるが、完全には落ちない。この後、義歯用ブラシでこする'):'残っていた汚れも落ちた';
   d=kind?B('big','大きな毛束',0,{p:tuft==='big'})+B('small','小さな毛束',0,{p:tuft==='small'})+B('auto','自動')+B('go','すすぎへ',0,{n:1}):B('foam','泡タイプ')+B('soak','浸漬タイプ')+B('back','ブラシへ戻る')}
  if(step===2){const f=toRinse();c=busy||f>.1?'こすり洗いの後、流水でよくすすぐ':w>.3||n>.3||spots()>.3?'ブラシでこすり残した汚れが、そのまま残る':rem>CLEAN?(kind==='foam'?'細かい所に少し残っている。義歯用ブラシを使うと落ちる':'細かい所に少し残っている。義歯用ブラシを使うと落ちる'):'すすいだ後は乾燥させず、水を入れた容器で保管する';d=B('auto','すすぐ',0,{n:f>.1,d:f<=.02})+(rem>CLEAN&&f<=.02?B('redo','もう一度こする'):'')+B('again','はじめから',0,{n:f<=.1})}
  if(!busy&&step<2&&marks.some(m=>!m.done))c=step?'丸印の所に残っている。小さな毛束でこする':'丸印の所に残っている。小さな毛束でこすり、義歯洗浄剤も使う';
@@ -249,7 +249,7 @@ const v3=()=>new THREE.Vector3(),tmp=v3(),tq=new THREE.Quaternion(),tm=new THREE
 // mm：こすった距離。大きな毛束は4〜5回、小さな毛束は3回ほどの往復で落ちる
 function scrub(p,n,f,mm=0){if(step===2)flow+=mm;if(step<2)f=mm*(tuft==='big'?.013:.048);const helped=i=>step===1&&(kind!=='foam'||fm[i]>.05||worked[i]>.05)?1:.45; /* 洗浄剤なしでは落ちにくい */ const r=step<2?(tuft==='big'?13:5.6):13,r2=r*r;
  if(step<2){for(let i=0;i<nv;i++){const x=pos[i*3]-p.x,y=pos[i*3+1]-p.y,z=pos[i*3+2]-p.z,q=x*x+y*y+z*z;if(q>r2||!(wide[i]||dp[i]))continue;if(nor[i*3]*n.x+nor[i*3+1]*n.y+nor[i*3+2]*n.z<-.25)continue;
-   const k=(1-q/r2)*helped(i);wide[i]=Math.max(low(i),wide[i]-f*k);if(step===1)rubbed=true;dp[i]=Math.max(lowd(i),dp[i]-f*k*(tuft==='big'?.7:step===0?.7:1))}spread(p,r,mm*.007,mm);sync();checkMarks();if(kind==='foam'&&step===1)setFoam()}
+   const k=(1-q/r2)*helped(i);wide[i]=Math.max(low(i),wide[i]-f*k);if(step===1)rubbed=true;dp[i]=Math.max(lowd(i),dp[i]-f*k*(tuft==='big'?.7:step===0?.7:1))}spread(p,r,mm*.007,mm,n);sync();checkMarks();if(kind==='foam'&&step===1)setFoam()}
  else{for(let i=0;i<nv;i++)if(fm[i]){const x=pos[i*3]-p.x,y=pos[i*3+1]-p.y,z=pos[i*3+2]-p.z;if(x*x+y*y+z*z<r2*1.3)fm[i]=Math.max(0,fm[i]-f*.5)}for(const d of mounds)if(d.v&&d.m.position.distanceTo(p)<r+d.size*.6)d.v=Math.max(0,d.v-f*.4);setFoam()}}
 // 残っている所を探す：近い点をまとめ、丸印を付け、見える向きへ回す
 const left=i=>wide[i]>.16||dp[i]>.25;let marks=[],turnTo=-1;
@@ -290,7 +290,7 @@ function auto(){sweeping=rubbed=true;let A=route(1),Z=route(-1);const slow=step=
  run(step===0?25000:step===1?15000:7600,k=>{const to=Math.min(all,Math.floor(k*all*1.02));if(to>A.length&&!half){half=1;tp=Math.PI*.93;sm=null}
   let last=null;for(;at<to;at++){const i=at<A.length?A[at]:Z[at-A.length],p=tmp.set(pos[i*3],pos[i*3+1],pos[i*3+2]).clone(),n=new THREE.Vector3(nor[i*3],nor[i*3+1],nor[i*3+2]);
    // まとめて落とす
-   const r=step<2?(tuft==='big'?9:4.6):0;if(step<2){for(let j=0;j<nv;j++){if(!wide[j]&&!dp[j])continue;const x=pos[j*3]-p.x,y=pos[j*3+1]-p.y,z=pos[j*3+2]-p.z;if(x*x+y*y+z*z<r*r){wide[j]=Math.max(low(j),wide[j]-slow*(tuft==='big'?.017:.075));dp[j]=Math.max(lowd(j),dp[j]-slow*(tuft==='big'?.013:.06))}}}else{for(let j=0;j<nv;j++)if(fm[j]){const x=pos[j*3]-p.x,y=pos[j*3+1]-p.y,z=pos[j*3+2]-p.z;if(x*x+y*y+z*z<150)fm[j]=Math.max(0,fm[j]-.12)}for(const d of mounds)if(d.v&&d.m.position.distanceTo(p)<12+d.size*.6)d.v=Math.max(0,d.v-.15)}if(step===1&&kind==='foam'&&at%4===0)for(let q=0;q<2;q++)spread(p,tuft==='big'?12:6,.008,1.3);last={p,n:stand(n)}}
+   const r=step<2?(tuft==='big'?9:4.6):0;if(step<2){for(let j=0;j<nv;j++){if(!wide[j]&&!dp[j])continue;const x=pos[j*3]-p.x,y=pos[j*3+1]-p.y,z=pos[j*3+2]-p.z;if(x*x+y*y+z*z<r*r){wide[j]=Math.max(low(j),wide[j]-slow*(tuft==='big'?.017:.075));dp[j]=Math.max(lowd(j),dp[j]-slow*(tuft==='big'?.013:.06))}}}else{for(let j=0;j<nv;j++)if(fm[j]){const x=pos[j*3]-p.x,y=pos[j*3+1]-p.y,z=pos[j*3+2]-p.z;if(x*x+y*y+z*z<150)fm[j]=Math.max(0,fm[j]-.12)}for(const d of mounds)if(d.v&&d.m.position.distanceTo(p)<12+d.size*.6)d.v=Math.max(0,d.v-.15)}if(step===1&&kind==='foam'&&at%4===0)for(let q=0;q<2;q++)spread(p,tuft==='big'?12:6,.008,1.3,n);last={p,n:stand(n)}}
   if(last){sm=sm||{p:last.p.clone(),n:last.n.clone()};sm.p.lerp(last.p,.3);sm.n.lerp(last.n,.2).normalize();bt={p:sm.p,n:sm.n};wob+=3;if(step<2){sync()}if(step===2||kind==='foam')setFoam()}
  },()=>{if(step<2){if(step===1&&kind==='foam'){if(tuft==='big'){for(let i=0;i<nv;i++){worked[i]=Math.max(worked[i],.7);fm[i]=.9*(1-.80*worked[i])}for(const d of mounds)d.v=0}setFoam()}for(let i=0;i<nv;i++){if(tuft==='big'||nar[i]>70)wide[i]=low(i);dp[i]=lowd(i)}sync()}sweeping=false;if(step===2){flow=999;clearFoam()}bt=null;tp=.12})}
 $('find').onclick=()=>{if(busy)return;bt=null;tuft='small';showLeft();ui()};
@@ -307,14 +307,13 @@ $('dock').onclick=e=>{const b=e.target.closest('button');if(!b||busy)return;cons
   const act=k=>{for(let i=0;i<nv;i++){dp[i]=d0[i]*(1-(id==='foam'?0:.1)*k);wide[i]=w0[i]*(1-(id==='foam'?0:.06)*k)}uF.value=(id==='foam'?0:.45)*k;sync()};
   tp=.12;ty=-.28;const NX=-3,y0=yaw;
   if(id==='foam'){bottle.visible=true;
-   return run(8500,k=>{ // 容器を寄せる→粘膜面に1プッシュ→裏返す→人工歯の側に1プッシュ→容器を下げる
-    const in_=ease(cl(k/.11)),A=cl((k-.14)/.20),F=ease(cl((k-.38)/.15)),C=cl((k-.57)/.20),out=ease(cl((k-.86)/.14)),w=in_*(1-out);
-    tp=pitch=lp(.12,Math.PI*.98,F-out*F);
-    yaw=ty=lp(lp(y0,-Math.PI/2,in_),-.28,out);
+   return run(5200,k=>{ // 容器を寄せる→粘膜面に1プッシュ→容器を下げる
+    const in_=ease(cl(k/.18)),A=cl((k-.24)/.36),out=ease(cl((k-.76)/.24)),w=in_*(1-out);
+    tp=pitch=.12;yaw=ty=lp(lp(y0,-Math.PI/2,in_),-.28,out);
     den.position.set((NX-4)*w,0,0);
-    const on=(A>0&&A<1)||(C>0&&C<1),t=A<1?A:C;bottle.position.set(NX+lp(80,0,in_)+out*80,29+Math.sin(F*Math.PI)*12,0);pump.position.y=on?-4.2*Math.sin(Math.PI*Math.min(1,t*1.05)):0;
-    const land=(k<.5?11:4)+(k<.5?A:C)*8;blob.visible=on&&t<.93;blob.position.y=(land-bottle.position.y)/2-1;blob.scale.set(4.2+.3*Math.sin(k*300),Math.max(1,(bottle.position.y-land)/2),4.2+.3*Math.cos(k*260));
-    mounds[0].v=Math.pow(ease(A),1.6);mounds[1].v=Math.pow(ease(C),1.6);setFoam();act(k)},
+    const on=A>0&&A<1;bottle.position.set(NX+lp(80,0,in_)+out*80,29,0);pump.position.y=on?-4.2*Math.sin(Math.PI*Math.min(1,A*1.05)):0;
+    const land=11+A*8;blob.visible=on&&A<.93;blob.position.y=(land-bottle.position.y)/2-1;blob.scale.set(4.2+.3*Math.sin(k*300),Math.max(1,(bottle.position.y-land)/2),4.2+.3*Math.cos(k*260));
+    mounds[0].v=Math.pow(ease(A),1.6);setFoam();act(k)},
    ()=>{bottle.visible=false;den.position.set(0,0,0);mounds.forEach(d=>d.v=1);setFoam();yaw=ty=-.28;pitch=tp=.12;tuft='big'})}
   glass.visible=true;tablet.scale.setScalar(1);
   return run(9000,k=>{den.position.y=34*(1-ease(cl((k-.10)/.14)))*ease(cl(k/.06))+38*ease(cl((k-.90)/.08));const m=cl((k-.2)/.68);tablet.scale.set(1-.55*m,1-.8*m,1-.55*m);tablet.position.y=-32.4+2.4*tablet.scale.y;act(ease(m))},()=>{glass.visible=false;den.position.set(0,0,0);tuft='big'})}
@@ -322,15 +321,18 @@ $('dock').onclick=e=>{const b=e.target.closest('button');if(!b||busy)return;cons
 // カメラ：並べた画面(W)、ズームアップ(C)、普段の画面(N)
 const V=(x,y,z)=>new THREE.Vector3(x,y,z),CN={p:V(),t:V()},CW={p:V(),t:V()},CC={p:V(),t:V()},LD=V(),tabs=[0,1].map(()=>{const m=tablet.clone();m.material=tablet.material;m.castShadow=true;scene.add(m);return m});
 let lineup=true;const look=(a,b,k)=>{cam.position.lerpVectors(a.p,b.p,k);cam.lookAt(tmp.lerpVectors(a.t,b.t,k));need=true};
-const kit=[...document.querySelectorAll('#kit p')],anchor=[V(),V(),V(),V()];
+const kit=[...document.querySelectorAll('#kit p')];
 const range=n=>{const c=sun.shadow.camera;c.left=c.bottom=-n;c.right=c.top=n;c.updateProjectionMatrix()};
-function arrange(){const tall=cam.aspect<.85,f=-34,put=(x,z)=>{const a=.2;bottle.rotation.y=a;bottle.position.set(x-44*Math.cos(a),f+60,z+44*Math.sin(a))};
- if(tall){LD.set(0,f+15,92);put(-26,-84);brush.position.set(-44,f+7,8);tabs[0].position.set(24,f+2.4,-82);tabs[1].position.set(44,f+2.4,-72);anchor[0].set(0,f,128);anchor[1].set(24,f,15);anchor[2].set(-26,f,-60);anchor[3].set(34,f,-56)}
- else{LD.set(-54,f+15,4);put(18,-42);brush.position.set(0,f+7,46);tabs[0].position.set(60,f+2.4,-46);tabs[1].position.set(82,f+2.4,-36);anchor[0].set(-54,f,38);anchor[1].set(66,f,41);anchor[2].set(18,f,-18);anchor[3].set(71,f,-20)}
+function arrange(){const tall=cam.aspect<.6,f=-34,put=(x,z)=>{const a=.2;bottle.rotation.y=a;bottle.position.set(x-44*Math.cos(a),f+60,z+44*Math.sin(a))};
+ if(tall){LD.set(0,f+15,92);put(-26,-98);brush.position.set(-44,f+7,8);tabs[0].position.set(24,f+2.4,-98);tabs[1].position.set(44,f+2.4,-88)}
+ else{const c=cam.aspect<.95?1:0;LD.set(-58,f+15,c?-46:4);put(18+c*8,-42-c*30);brush.position.set(0,f+7,46+c*62);tabs[0].position.set(60+c*8,f+2.4,-46-c*30);tabs[1].position.set(82+c*8,f+2.4,-36-c*30)}
  brush.quaternion.setFromAxisAngle(V(1,0,0),-Math.PI/2);head.rotation.set(0,0,0);head.position.set(0,0,0);bottle.visible=brush.visible=true;blob.visible=false;pump.position.y=0;den.position.copy(LD);
  const d=tall?152/(2*Math.tan(14*Math.PI/180)*cam.aspect):Math.max(300,226/(2*Math.tan(14*Math.PI/180)*cam.aspect));CW.t.set(tall?0:9,f+14,tall?18:4);CW.p.set(CW.t.x,CW.t.y+d*.60,CW.t.z+d*.80);
  CC.t.copy(LD).add(V(0,1,3));const c=Math.max(82,70/Math.min(1,cam.aspect));CC.p.copy(CC.t).add(V(0,c*.74,c*.67))}
-function tags(){const w=cv.clientWidth,h=cv.clientHeight;cam.updateMatrixWorld();kit.forEach((e,i)=>{const q=tmp.copy(anchor[i]).project(cam);e.style.transform=`translate(${((q.x+1)/2*w).toFixed(1)}px,${((1-q.y)/2*h).toFixed(1)}px) translateX(-50%)`})}
+// 文字は、それぞれの物の真下、中央に置く
+const shown=o=>{const b=[1e9,-1e9,-1e9];o.updateWorldMatrix(true,true);o.traverse(m=>{if(!m.isMesh||m.isInstancedMesh||!m.visible||m===blob||m===foam||mounds.some(d=>d.m===m))return;const g=m.geometry.attributes.position,s=Math.max(1,Math.floor(g.count/1500));for(let i=0;i<g.count;i+=s){const q=tmp.fromBufferAttribute(g,i).applyMatrix4(m.matrixWorld).project(cam);b[0]=Math.min(b[0],q.x);b[1]=Math.max(b[1],q.x);b[2]=Math.max(b[2],-q.y)}});return b};
+function tags(){const w=cv.clientWidth,h=cv.clientHeight;cam.updateMatrixWorld();const T=tabs.map(shown),B=[shown(den),shown(brush),shown(bottle),[Math.min(T[0][0],T[1][0]),Math.max(T[0][1],T[1][1]),Math.max(T[0][2],T[1][2])]];
+ kit.forEach((e,i)=>{const b=B[i];e.style.transform=`translate(${((b[0]+b[1]+2)/4*w).toFixed(1)}px,${((b[2]+1)/2*h+(i===1?14:8)).toFixed(1)}px) translateX(-50%)`})}
 function size(){const w=cv.clientWidth,h=cv.clientHeight;R3.setPixelRatio(Math.min(devicePixelRatio||1,2));R3.setSize(w,h,false);cam.aspect=w/h;const d=Math.max(172,150/Math.min(1,cam.aspect)*1.14);CN.p.set(0,d*.70,d*.74);CN.t.set(0,-13,2);cam.updateProjectionMatrix();if(lineup){if(!busy){arrange();look(CW,CW,0);tags()}}else look(CN,CN,0);need=true}
 function intro(){$('kit').hidden=true;$('cap').className='on';const L=V().copy(LD),cl=x=>Math.min(1,Math.max(0,x));
  run(5600,k=>{const a=ease(cl(k/.36)),b=ease(cl((k-.66)/.34));
