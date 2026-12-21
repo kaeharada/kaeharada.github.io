@@ -58,7 +58,7 @@ footer{max-width:1080px;margin:auto;padding:30px max(5vw,20px) 60px;font-size:14
 #kit br.n{display:none}@media(max-width:520px){#kit br.n{display:inline}}
 @media(max-width:400px){#rate{max-width:44vw;top:52px;font-size:14px}#fast{font-size:12.5px}#fast b{font-size:15px;padding:3px 11px}#kit p{font-size:12px}#dock button{padding:0 9px;font-size:13.5px}}
 @media(max-width:340px){#kit p{font-size:10.8px}#fast{font-size:11px;right:12px}#rate #pct{grid-template-columns:repeat(5,22px)}}
-.embed{overflow:hidden}.embed #text,.embed footer,.embed #hero h1{display:none}.embed #rate{top:12px}.embed #kit h2{top:14px}@media(max-aspect-ratio:19/20){.embed #dock:has(#start){bottom:12px}.embed #dock:has(#start) #start{font-size:19px;padding:0 40px}.embed #kit h2{top:20px}}@media(max-width:520px) and (max-height:450px){.embed #rate{top:9px;max-width:none;font-size:13px}.embed #rate #pct{grid-template-columns:repeat(10,17px);gap:0 3px;margin-top:4px}.embed #turn{top:auto;bottom:116px;right:4px;font-size:15px}.embed #find{margin-top:0;padding:2px 0;min-height:34px;font-size:13px}.embed #fast{top:50px}.embed #rate #done{font-size:17px;margin-top:3px}.embed #cap{bottom:76px;padding:0 4px;font-size:14px;line-height:1.6}.embed #cap span{display:inline-block}.embed #dock{bottom:10px}}.embed #hero{height:100vh;height:100svh;min-height:0}
+.embed{overflow:hidden}.embed #text,.embed footer,.embed #hero h1{display:none}.embed #rate{top:12px}.embed #kit h2{top:14px}@media(max-aspect-ratio:19/20){.embed #dock:has(#start){bottom:12px}.embed #dock:has(#start) #start{font-size:19px;padding:0 40px}.embed #kit h2{top:20px}}@media(max-width:520px) and (max-height:450px){.embed #rate{top:9px;max-width:none;font-size:13px}.embed #rate #pct{grid-template-columns:repeat(10,17px);gap:0 3px;margin-top:4px}.embed #turn{top:auto;bottom:116px;right:4px;font-size:15px}.embed #find{margin-top:0;padding:2px 0;min-height:34px;font-size:13px}.embed #fast{top:50px}.embed #rate #done{font-size:17px;margin-top:3px}.embed #cap{bottom:76px;padding:0 4px;font-size:14px;line-height:1.6}.embed #cap span{display:inline-block}.embed #cap.on{bottom:22px;padding:8px;font-size:13px;white-space:normal;width:max-content;max-width:calc(100% - 12px);box-sizing:border-box}.embed #dock{bottom:10px}}.embed #hero{height:100vh;height:100svh;min-height:0}
 </style>
 <script>if(/[?&]embed\b/.test(location.search))document.documentElement.classList.add('embed')</script>
 <article id="text">
@@ -241,7 +241,7 @@ function ui(){
  $('done').hidden=rem>CLEAN||step!==2||busy||toRinse()>.1; // すすぎ終わり、汚れも残っていないときだけ出す
  $('find').hidden=busy||step<0||step>1||(step===1&&!rubbed)||!(rem>CLEAN&&rem<10);
  if(c&&!c.endsWith('。'))c+='。';
- if($('cap').textContent!==c)$('cap').replaceChildren(...(c.match(/[^。]+。?/g)||[]).map(x=>{const e=document.createElement('span');e.textContent=x;return e}));if($('dock').dataset.h!==d){$('dock').innerHTML=d;$('dock').dataset.h=d}need=true}
+ if($('cap').textContent!==c)$('cap').replaceChildren(...(c.match(/[^。]+。?/g)||[]).flatMap(x=>x.length>22?x.match(/[^、]+、?/g):[x]).map(x=>{const e=document.createElement('span');e.textContent=x;return e}));if($('dock').dataset.h!==d){$('dock').innerHTML=d;$('dock').dataset.h=d}need=true}
 const ease=t=>t*t*(3-2*t);
 function run(ms,f,end){if(calm)ms=Math.min(ms,300);busy=true;job={t0:performance.now(),ms,f,end};ui()}
 const v3=()=>new THREE.Vector3(),tmp=v3(),tq=new THREE.Quaternion(),tm=new THREE.Matrix4();
