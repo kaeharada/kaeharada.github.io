@@ -1,0 +1,355 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>入れ歯の清掃の基本</title>
+<meta name="description" content="上顎の総義歯の3Dモデルで、入れ歯の清掃を試せるページ。赤く着色したデンチャープラークを義歯用ブラシでこすり、義歯洗浄剤を使い、すすぐ。回転させて粘膜面と歯の面の両方を見られる。Denture cleaning, 3D complete denture simulator.">
+<style>
+:root{color-scheme:light;--ink:#1d2b2c;--sub:#4c5f60;--stain:#b0145a;--paper:#fff}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--paper);color:var(--ink);font:17px/1.9 Meiryo,"メイリオ","Hiragino Sans","Noto Sans JP",sans-serif;overflow-x:clip}
+h1,h2,p{margin:0;font-weight:400;text-wrap:pretty}
+button{font:inherit;color:inherit;background:none;border:0;cursor:pointer;min-height:48px}
+:focus-visible{outline:3px solid var(--stain);outline-offset:2px;border-radius:24px}
+a{color:inherit}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<style>
+#hero{position:relative;height:92vh;height:92svh;min-height:560px;background:radial-gradient(ellipse 75% 65% at 50% 46%,#f3f8f7 0,#d3e3e2 55%,#a9c5c5 100%);overflow:hidden}
+#c{position:absolute;inset:0;width:100%;height:100%;touch-action:none;display:block;cursor:grab}
+#hero h1{position:absolute;left:max(4vw,18px);top:22px;font-size:clamp(20px,2.6vw,30px);line-height:1.4;font-weight:700;pointer-events:none}
+#turn{position:absolute;right:max(4vw,10px);top:14px;padding:0 12px;font-size:16px;text-decoration:underline;text-underline-offset:5px;text-decoration-thickness:1px}
+#rate strong{display:block}#find{pointer-events:auto;margin-top:8px;padding:6px 0;min-height:36px;background:none;border:0;border-bottom:1px solid currentColor;font:inherit;color:inherit;cursor:pointer}#find[hidden]{display:none}#rate strong[hidden]{display:none}#rate{position:absolute;left:max(4vw,18px);top:clamp(56px,6.4vw,72px);font-size:16px;line-height:1.3;pointer-events:none}
+#rate #pct{display:grid;grid-template-columns:repeat(5,clamp(25px,3vw,34px));gap:3px 5px;margin:7px 0 0}#rate svg{display:block;width:100%;overflow:visible}#rate .b{fill:#c2185b;stroke:#a3174f;stroke-width:1.2;stroke-linejoin:round;transition:fill-opacity .35s}#rate circle{fill:#fff}#rate .m{fill:none;stroke:#fff;stroke-width:1.5;stroke-linecap:round}#rate .e .b{stroke:#6f8a8b;stroke-dasharray:none}#rate .e circle,#rate .e .m{display:none}#rate #done{font-size:clamp(20px,2.4vw,28px);font-weight:700;color:#a3174f;margin-top:8px}#rate small{display:block;font-size:14px;line-height:1.6}
+#rate b span{font-size:.5em;margin-left:.1em}
+#cap.on{left:50%;right:auto;transform:translateX(-50%);bottom:40px;background:#fff;border-radius:26px;padding:9px 24px;white-space:nowrap}#dock[hidden]{display:none}
+#kit{position:absolute;inset:0;pointer-events:none}#kit h2{position:absolute;left:max(4vw,18px);top:clamp(58px,6.6vw,74px);margin:0;font-size:18px;font-weight:400}#kit p{position:absolute;left:0;top:0;text-align:center;font-size:clamp(14px,1.6vw,17px);line-height:1.5;white-space:nowrap;will-change:transform}
+#cap{position:absolute;left:0;right:0;bottom:92px;padding:0 20px;text-align:center;font-size:clamp(16px,1.8vw,19px);line-height:1.7;pointer-events:none}
+#dock{position:absolute;left:50%;bottom:22px;transform:translateX(-50%);display:flex;align-items:center;background:#fff;border-radius:30px;padding:5px;box-shadow:0 10px 34px rgba(24,60,62,.2);white-space:nowrap;max-width:calc(100% - 16px)}
+#dock button{padding:0 17px;border-radius:25px;font-size:16px;line-height:1.3}
+#dock button[aria-pressed=true]{background:#dbe8e7}
+#dock .next{background:var(--ink);color:#fff;margin-left:6px}
+#dock button:disabled{opacity:.4;cursor:default}
+#load{position:absolute;left:0;right:0;top:45%;text-align:center;color:var(--sub)}
+@media(max-width:520px){#dock button{padding:0 11px;font-size:14.5px}#dock .next{margin-left:3px}}
+</style>
+<main id="hero">
+<canvas id="c" role="img" aria-label="上顎の総義歯の立体模型。デンチャープラークを赤く着色している"></canvas>
+<h1>入れ歯の清掃の基本</h1>
+<div id="kit"><h2>今回使うもの</h2><p>赤く着色した<br>デンチャープラークの付いた義歯</p><p>義歯用ブラシ</p><p>義歯洗浄剤（泡タイプ）</p><p>義歯洗浄剤（錠剤）</p></div>
+<p id="rate" hidden>赤く着色した汚れの残存度<span id="pct" role="img"></span><strong id="done" hidden>よくできました</strong><button id="find" hidden>残っている所を見る</button></p>
+<button id="turn" hidden>裏返す</button>
+<p id="load">読み込み中</p>
+<p id="cap" aria-live="polite"></p>
+<div id="dock"></div>
+</main>
+<style>
+#text{max-width:1080px;margin:auto;padding:clamp(56px,9vw,120px) max(5vw,20px) 40px;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:clamp(44px,6vw,84px) clamp(28px,6vw,80px)}
+#text h2{font-size:23px;font-weight:700;line-height:1.5;margin-bottom:12px}
+#text .w{grid-column:1/-1;font-size:clamp(20px,2.7vw,29px);line-height:1.8}
+#text p+p{margin-top:12px}
+footer{max-width:1080px;margin:auto;padding:30px max(5vw,20px) 60px;font-size:14.5px;line-height:1.9;color:var(--sub)}
+@media(max-width:640px){#text{grid-template-columns:minmax(0,1fr)}}
+</style>
+<article id="text">
+<p class="w">デンチャープラークは、入れ歯の表面に形成されるバイオフィルムです。細菌やカンジダ（カビの仲間）などの微生物と、微生物が作り出す物質からできています。入れ歯の下の粘膜に起こる炎症（義歯性口内炎）の原因の一つで、口臭や誤嚥性肺炎にも関わります。入れ歯の清掃は、義歯用ブラシ（ブラシ）などを使用する機械的清掃と、義歯洗浄剤（洗浄剤）を使用する化学的洗浄の組み合わせが基本です。</p>
+<section><h2>機械的清掃</h2><p>デンチャープラークをこすって落とします。ブラシの大きな毛束で、人工歯やピンク色の歯ぐきの部分など、広い面を洗います。小さな毛束で、歯と歯のすき間、裏側のくぼみ、部分入れ歯のバネがある義歯の場合はその内側など、細かい部分を洗います。毛先が届かない部分には、汚れが残ります。</p><p>落として割らないように、洗面器に水を張るか、マットなどを敷いた上で、流水の下でこすり洗いをします。流水の下でこすると、取れた汚れが入れ歯に残りにくくなります。歯みがき粉は使いません。研磨剤で入れ歯の表面に傷がつき、かえって汚れが付きやすくなるためです。歯みがき粉ではなく、泡タイプ義歯洗浄剤など、必ず義歯用の製品を使用しましょう。</p></section>
+<section><h2>化学的洗浄</h2><p>ブラシの届かない所まで洗浄剤の成分が行き渡り、除菌できます。ただし、厚く残った汚れの膜の奥には効果が十分ではないため、洗浄剤の使用の前にブラシで汚れを落としておきます。</p><p>浸漬タイプ義歯洗浄剤は、水やぬるま湯に溶かして、入れ歯をつけておくタイプの洗浄剤です。錠剤や粉末などがあります。つけるだけでは、汚れは完全には落ちません。つけた後にも、ブラシでこすり洗いをします。</p><p>泡タイプ洗浄剤は、泡をのせるだけでは汚れは落ちません。ブラシで泡を全体に広げながら、こすり洗いをします。</p><p>どちらのタイプも、使う前に流水でよくすすぎます。</p></section>
+<section><h2>毎食後と寝る前</h2><p>毎食後は、入れ歯を外して、ブラシでこすり洗いをします。寝る前は、こすり洗いに加えて義歯洗浄剤を使います。</p></section>
+<section><h2>夜間の保管</h2><p>入れ歯は乾燥させないことが大切です。洗浄剤につける時間は、製品の指定を守ります。指定の時間が寝ている時間より短い場合や、泡タイプを使った場合は、よくすすいでから、水を入れた容器で保管します。</p></section>
+<section><h2>軟質リライン材を使った入れ歯</h2><p>入れ歯の裏側にやわらかい材料（軟質リライン材）が使われている場合、かたいブラシでこすると表面を傷めることがあります。必ずかかりつけの歯科医院で使い方を確認してください。</p></section>
+<section><h2>ブラシの交換</h2><p>毛先が開いてきたら、汚れが落ちにくくなるため、交換の目安です。使った後は水でよく流し、乾かして保管します。</p></section>
+</article>
+<footer>洗浄剤の使用方法、使用頻度、併用の可否は、製品の表示と歯科医師の指導に従ってください。<br>デンチャープラークは、見やすいように赤く着色して示しています。ばいきんの量は、入れ歯の裏と表の汚れを合わせて、始める前を10個としたときの目安です。汚れの付き方と落ち方は説明用で、実測値ではありません。<br>利益相反　このページの作成者のひとりは、泡タイプの義歯洗浄剤の特許を保有しています。<br>出典 <a href="https://www.denture--care.com">Denture Care Project</a></footer>
+
+<script src="https://cdn.jsdelivr.net/npm/three@0.147.0/build/three.min.js"></script>
+<script src="mesh30.js"></script>
+<script>
+(async()=>{
+const $=i=>document.getElementById(i),cv=$('c'),calm=matchMedia('(prefers-reduced-motion:reduce)').matches;
+let R3;try{R3=new THREE.WebGLRenderer({canvas:cv,antialias:true,alpha:true})}catch(e){$('load').textContent='この端末では立体模型を表示できません。説明は下にあります。';return}
+R3.outputEncoding=THREE.sRGBEncoding;R3.toneMapping=THREE.ACESFilmicToneMapping;R3.toneMappingExposure=.74;R3.shadowMap.enabled=true;R3.shadowMap.type=THREE.PCFSoftShadowMap;
+const scene=new THREE.Scene(),cam=new THREE.PerspectiveCamera(28,1,10,900);
+// 撮影用の照明
+{const s=new THREE.Scene();s.add(new THREE.Mesh(new THREE.SphereGeometry(50,32,16),new THREE.ShaderMaterial({side:1,vertexShader:'varying vec3 p;void main(){p=normalize(position);gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}',fragmentShader:'varying vec3 p;void main(){float t=p.y*.5+.5;gl_FragColor=vec4(mix(vec3(.50,.45,.44),vec3(.78,.86,.87),t),1.);}'})));
+const box=(x,y,z,w,h,i)=>{const m=new THREE.Mesh(new THREE.PlaneGeometry(w,h),new THREE.MeshBasicMaterial({color:new THREE.Color(i,i,i*.98),side:2}));m.position.set(x,y,z);m.lookAt(0,0,0);s.add(m)};
+box(-18,30,14,20,13,9);box(30,16,6,7,22,5);box(-32,6,-8,5,24,4);box(6,20,-32,24,6,4);
+const pm=new THREE.PMREMGenerator(R3);scene.environment=pm.fromScene(s,.012).texture}
+const sun=new THREE.DirectionalLight(0xfff4e8,1.25);sun.position.set(-50,120,60);sun.castShadow=true;sun.shadow.mapSize.set(1024,1024);Object.assign(sun.shadow.camera,{left:-60,right:60,top:60,bottom:-60,near:10,far:300});sun.shadow.bias=-.0012;sun.shadow.normalBias=.5;sun.shadow.radius=5;scene.add(sun);
+// 模型を読み込む
+const M=window.DENTURE,bin=Uint8Array.from(atob(M.z),c=>c.charCodeAt(0));
+const raw=await new Response(new Blob([bin]).stream().pipeThrough(new DecompressionStream('gzip'))).arrayBuffer();
+let o=0;const pad=n=>(n+3)&~3,take=(T,n)=>{const r=new T(raw,o,n);o+=pad(n*T.BYTES_PER_ELEMENT);return r};
+const nv=M.nv,qp=take(Uint16Array,nv*3),qn=take(Int8Array,nv*3),mat=take(Uint8Array,nv),inc=take(Uint8Array,nv),nar=take(Uint8Array,nv),ao=take(Uint8Array,nv),thick=take(Uint8Array,nv),deep=take(Uint8Array,nv),di=take(Int32Array,M.nf*3),cq=take(Uint16Array,M.cv*3),ci=take(Int32Array,M.cf*3);
+const pos=new Float32Array(nv*3),nor=new Float32Array(nv*3),idx=new Uint32Array(M.nf*3),info=new Uint8Array(nv*4),OY=13;
+for(let i=0;i<nv;i++){for(let k=0;k<3;k++){pos[i*3+k]=qp[k*nv+i]/65535*80-40;nor[i*3+k]=qn[k*nv+i]/127}pos[i*3+1]-=OY;info[i*4]=mat[i];info[i*4+1]=inc[i];info[i*4+2]=ao[i]}
+for(let i=0,s=0;i<idx.length;i++)idx[i]=s+=di[i];
+const geo=new THREE.BufferGeometry();geo.setAttribute('position',new THREE.BufferAttribute(pos,3));geo.setAttribute('normal',new THREE.BufferAttribute(nor,3));geo.setAttribute('info',new THREE.BufferAttribute(info,4,true));geo.setIndex(new THREE.BufferAttribute(idx,1));
+const plq=new Uint8Array(nv*2),pa=new THREE.BufferAttribute(plq,2,true);pa.setUsage(THREE.DynamicDrawUsage);geo.setAttribute('plq',pa);
+const fa=new THREE.BufferAttribute(new Uint8Array(nv),1,true);fa.setUsage(THREE.DynamicDrawUsage);geo.setAttribute('fmA',fa);
+const wide=new Float32Array(nv),dp=new Float32Array(nv),uF={value:0}; // uF：浸漬で汚れの色が薄くなる度合い
+// 残存度：汚れの付いている面積が基準。開始時を100%とし、浸漬で色が薄くなった分は少しだけ減らす
+const area=new Float32Array(nv);for(let i=0;i<idx.length;i+=3){const a=idx[i]*3,b=idx[i+1]*3,c=idx[i+2]*3,ux=pos[b]-pos[a],uy=pos[b+1]-pos[a+1],uz=pos[b+2]-pos[a+2],vx=pos[c]-pos[a],vy=pos[c+1]-pos[a+1],vz=pos[c+2]-pos[a+2],A=Math.hypot(uy*vz-uz*vy,uz*vx-ux*vz,ux*vy-uy*vx)/6;area[idx[i]]+=A;area[idx[i+1]]+=A;area[idx[i+2]]+=A}
+const st=(a,b,x)=>{x=Math.min(1,Math.max(0,(x-a)/(b-a)));return x*x*(3-2*x)};let base=0;
+const GERM='<svg viewBox="0 0 32 32" aria-hidden="true"><path class="b" d="M15.8 7.4L16.1 4.1A1.75 1.75 0 1 1 17.6 4.2L17.3 7.5A8.6 8.6 0 0 1 21.2 9.1L22.7 7.4A1.75 1.75 0 1 1 23.9 8.4L22.3 10.1A8.6 8.6 0 0 1 24.6 16.0L28.1 16.3A1.75 1.75 0 1 1 28.0 17.8L24.5 17.5A8.6 8.6 0 0 1 23.0 21.1L24.9 22.7A1.75 1.75 0 1 1 23.9 23.8L22.0 22.2A8.6 8.6 0 0 1 16.3 24.6L16.1 27.7A1.75 1.75 0 1 1 14.6 27.6L14.8 24.5A8.6 8.6 0 0 1 10.7 22.8L9.1 24.5A1.75 1.75 0 1 1 8.0 23.5L9.6 21.8A8.6 8.6 0 0 1 7.4 16.2L4.0 15.9A1.75 1.75 0 1 1 4.1 14.4L7.5 14.7A8.6 8.6 0 0 1 9.0 11.1L6.9 9.4A1.75 1.75 0 1 1 7.9 8.2L9.9 9.9A8.6 8.6 0 0 1 15.8 7.4Z"/><circle cx="12.9" cy="14.8" r="1.6"/><circle cx="19.1" cy="14.8" r="1.6"/><path class="m" d="M13.2 19.4q2.8 1.9 5.6 0"/></svg>';
+let rem=100;const CLEAN=0,TINY=.6; // 洗浄剤を使ってこすった後、残りが始めの0.6％未満（目で見つけられない点）になったら、全部落ちたとする
+const rate=()=>{let s=0;for(let i=0;i<nv;i++)if(wide[i]||dp[i]){const q=area[i]*Math.max(st(.16,.62,wide[i]),st(.25,.6,dp[i]));s+=q}if(!base)base=s;const c=(1-uF.value*.28)*100/base,v=s*c,e=$('pct');if(!e.firstChild)e.innerHTML=GERM.repeat(10);
+ // 10個のうち残っている分を塗る。途中の1個は色を薄くし、少しでも残っていれば最初の1個は空欄にしない
+ let k='';const f=[];for(let g=0;g<10;g++){let a=Math.min(1,Math.max(0,v/10-g));a=a<.12?0:a>.9?1:Math.max(.3,a);if(!g&&v>CLEAN)a=Math.max(.3,a);a=Math.round(a*20)/20;f.push(a);k+=a+','}
+ if(e.dataset.v!==k){e.dataset.v=k;e.dataset.p=v.toFixed(1);f.forEach((a,g)=>{const q=e.children[g];q.classList.toggle('e',!a);q.querySelector('.b').style.fillOpacity=a});e.setAttribute('aria-label',`残存度 10段階のうち${f.filter(a=>a).length}`)}rem=v;$('done').hidden=v>CLEAN||!(step>0);return v};
+// 大きな毛束では、くぼみも大まかには落ちるが、細かい所に少し残る
+const fine=new Float32Array(nv),rest=new Float32Array(nv);{const T=Float32Array.from({length:4096},()=>Math.random()),H=(x,y,z)=>T[(x*73+y*179+z*283)&4095],e=t=>t*t*(3-2*t),N=(x,y,z)=>{const a=Math.floor(x),b=Math.floor(y),c=Math.floor(z),u=e(x-a),v=e(y-b),w=e(z-c),L=(p,q,t)=>p+(q-p)*t;return L(L(L(H(a,b,c),H(a+1,b,c),u),L(H(a,b+1,c),H(a+1,b+1,c),u),v),L(L(H(a,b,c+1),H(a+1,b,c+1),u),L(H(a,b+1,c+1),H(a+1,b+1,c+1),u),v),w)};
+for(let i=0;i<nv;i++){const a=pos[i*3],b=pos[i*3+1],c=pos[i*3+2],x=.8*a+.48*b+.36*c+90,y=-.6*a+.64*b+.48*c+90,z=-.6*b+.8*c+90,q=.6*N(x/1.25,y/1.25,z/1.25)+.4*N(z/.7,x/.7,y/.7),k=Math.min(1,Math.max(0,(nar[i]-150)/90));fine[i]=k*e(Math.min(1,Math.max(0,(q-.665)/.07)))}
+// 洗浄剤なしではどれだけこすっても残る点（数か所だけ）
+const pts=[];for(const [cnt,up] of [[5,1],[4,-1]])for(let c=0,t=0;c<cnt&&t<60000;t++){const i=(t*7919+(up>0?13:4001))%nv;if(nar[i]<190||nor[i*3+1]*up<.25||pts.some(q=>Math.hypot(pos[q*3]-pos[i*3],pos[q*3+2]-pos[i*3+2])<13&&nor[q*3+1]*up>0))continue;pts.push(i);c++}
+for(let i=0;i<nv;i++)for(let k=0;k<pts.length;k++){const q=pts[k];if(Math.hypot(pos[q*3]-pos[i*3],pos[q*3+1]-pos[i*3+1],pos[q*3+2]-pos[i*3+2])<.75+.25*(k%3)){rest[i]=1;deep[i]=255}}}
+// 点状の汚れも、小さな毛束で何度もこすればほぼ落ちる。残るのはごくわずか
+const lowd=i=>step===1&&!(kind==='foam'&&fm[i]<.05&&worked[i]<.05)?0:Math.min(dp[i],deep[i]/255*(tuft==='big'?.75:rest[i]));
+const low=i=>tuft==='big'?Math.min(wide[i],thick[i]/255*(step===1?Math.max(0,fine[i]-.75)*4:fine[i])):0;
+const sync=()=>{if(rate()<TINY&&step===1&&rubbed){wide.fill(0);dp.fill(0);rate()}for(let i=0;i<nv;i++){plq[i*2]=wide[i]*255;plq[i*2+1]=dp[i]*255}pa.needsUpdate=true};
+const reset=()=>{for(let i=0;i<nv;i++){wide[i]=thick[i]/255;dp[i]=deep[i]/255}sync()};reset();
+const skin=new THREE.MeshPhysicalMaterial({roughness:.3,clearcoat:.85,clearcoatRoughness:.09,envMapIntensity:.62});
+skin.onBeforeCompile=s=>{s.uniforms.uF=uF;
+ s.vertexShader='attribute vec4 info;attribute vec2 plq;attribute float fmA;varying float vF;varying vec4 vI;varying vec2 vP;varying vec3 vO;\n'+s.vertexShader.replace('#include <begin_vertex>','#include <begin_vertex>\nvI=info;vP=plq;vO=position;vF=fmA*2.5;transformed+=objectNormal*vF*.35;');
+ s.fragmentShader='varying vec4 vI;varying vec2 vP;varying vec3 vO;varying float vF;float pk;uniform float uF;\nfloat h3(vec3 p){return fract(sin(dot(p,vec3(12.99,78.23,37.72)))*43758.5);}float n3(vec3 p){vec3 i=floor(p),f=fract(p);f=f*f*(3.-2.*f);return mix(mix(mix(h3(i),h3(i+vec3(1,0,0)),f.x),mix(h3(i+vec3(0,1,0)),h3(i+vec3(1,1,0)),f.x),f.y),mix(mix(h3(i+vec3(0,0,1)),h3(i+vec3(1,0,1)),f.x),mix(h3(i+vec3(0,1,1)),h3(i+vec3(1,1,1)),f.x),f.y),f.z);}\n'+s.fragmentShader
+ .replace('#include <color_fragment>',`#include <color_fragment>
+ vec3 gum=mix(vec3(.60,.135,.125),vec3(.66,.18,.165),n3(vO*.35));
+ vec3 th=mix(vec3(.86,.80,.67),vec3(.80,.62,.36),smoothstep(.05,.95,1.-vI.y));
+ vec3 bc=mix(gum,th,vI.x);float A=vI.z;
+ bc*=mix(mix(vec3(.45,.20,.18),vec3(.55,.42,.32),vI.x),vec3(1.),smoothstep(.12,.92,A));
+ float g=n3(vO*2.6)*.55+n3(vO*6.5)*.45;
+ float film=smoothstep(.16,.62,vP.x*(.72+.56*g)),sp=smoothstep(.25,.6,vP.y);
+ pk=clamp(max(film,sp),0.,1.)*(1.-uF);
+ vec3 st=mix(vec3(.42,.006,.13),vec3(.24,.002,.07),film*g);
+ bc=mix(bc,bc*vec3(.95,.42,.60),smoothstep(.02,.3,vP.x)*.55*(1.-uF));
+ diffuseColor.rgb=mix(bc,st,pk*.9);
+ float fk=smoothstep(.10,.55,vF*(.45+1.1*n3(vO*2.1)))*.55;vec3 fc=vec3(.90,.925,.925)*(1.-.16*smoothstep(.60,.80,n3(vO*5.5)));diffuseColor.rgb=mix(diffuseColor.rgb,fc,fk);pk=max(pk*(1.-fk),fk*.9);`)
+ .replace('#include <roughnessmap_fragment>','#include <roughnessmap_fragment>\nroughnessFactor=mix(mix(roughnessFactor,.24,vI.x),.62,pk);')
+ .replace('#include <clearcoat_normal_fragment_begin>','#include <clearcoat_normal_fragment_begin>')
+ .replace('#include <lights_physical_fragment>','#include <lights_physical_fragment>\nmaterial.clearcoat*=1.-.72*pk;')
+ .replace('#include <emissivemap_fragment>','#include <emissivemap_fragment>\n{float f=pow(1.-abs(dot(normalize(vNormal),normalize(vViewPosition))),2.5);totalEmissiveRadiance+=mix(vec3(.20,.045,.04),vec3(.10,.085,.06),vI.x)*f*(1.-pk);}');
+};
+const den=new THREE.Group(),mesh=new THREE.Mesh(geo,skin);mesh.castShadow=mesh.receiveShadow=true;den.add(mesh);scene.add(den);
+const cg=new THREE.BufferGeometry(),cp=new Float32Array(M.cv*3);for(let i=0;i<cp.length;i++)cp[i]=cq[i]/65535*80-40-(i%3===1?OY:0);cg.setAttribute('position',new THREE.BufferAttribute(cp,3));cg.setIndex(new THREE.BufferAttribute(new Uint32Array(ci),1));
+const hitM=new THREE.Mesh(cg,new THREE.MeshBasicMaterial({visible:false}));den.add(hitM);
+const floor=new THREE.Mesh(new THREE.PlaneGeometry(500,500),new THREE.ShadowMaterial({opacity:.2,color:0x1c4a4c}));floor.rotation.x=-Math.PI/2;floor.position.y=-34;floor.receiveShadow=true;scene.add(floor);
+// 義歯用ブラシ
+const brush=new THREE.Group(),head=new THREE.Group();brush.add(head);
+const TIP=new THREE.Vector3();
+{// 記事の写真の義歯用ブラシをもとにした形。柄は+x、大きな毛束は-y、小さな毛束は先端の斜面から
+ const K=.183,q=(x,y)=>[x*K-19,15+y*K],pl=new THREE.MeshPhysicalMaterial({color:0xf3f4f1,roughness:.28,clearcoat:.6,clearcoatRoughness:.15});
+ const s=new THREE.Shape(),lo=[[60,0],[180,-3],[300,-6],[430,-8],[520,-4],[610,8],[700,32],[790,66]],up=[[790,116],[710,117],[610,98],[510,76],[410,63],[310,64],[215,78],[150,98],[112,116]];
+ s.moveTo(...q(12,2));s.lineTo(...q(60,0));s.splineThru(lo.slice(1).map(p=>new THREE.Vector2(...q(...p))));s.quadraticCurveTo(...q(830,82),...q(826,100));s.quadraticCurveTo(...q(820,116),...q(790,116));s.splineThru(up.slice(1).map(p=>new THREE.Vector2(...q(...p))));s.quadraticCurveTo(...q(100,120),...q(88,110));s.lineTo(...q(8,46));s.quadraticCurveTo(...q(-6,34),...q(-4,16));s.quadraticCurveTo(...q(-2,3),...q(12,2));
+ const g=new THREE.ExtrudeGeometry(s,{depth:7.5,bevelSize:3.2,bevelOffset:-3.2,bevelThickness:3.4,bevelSegments:7,curveSegments:10});g.translate(0,0,-3.75);
+ // 握る部分は幅も広げる
+ {const p=g.attributes.position;for(let i=0;i<p.count;i++){const x=p.getX(i),u=Math.exp(-(((x-28)/22)**2)),v=Math.exp(-(((x-92)/34)**2));p.setZ(i,p.getZ(i)*(1-.24*u+.12*v))}g.computeVertexNormals()}
+ const body=new THREE.Mesh(g,pl);body.castShadow=true;head.add(body);
+ const white=new THREE.MeshPhysicalMaterial({color:0xf7fafa,roughness:.4,clearcoat:.3}),black=new THREE.MeshPhysicalMaterial({color:0x060708,roughness:.45,envMapIntensity:.45});
+ const tuft1=(list,n,rad,len,drop,mat,rot,org)=>{const m=new THREE.InstancedMesh(new THREE.CylinderGeometry(.17,.21,1,6).translate(0,.5,0),mat,list.length*n),d=new THREE.Object3D(),a=new THREE.Vector3();let k=0;
+  for(const [x,z,cut=0] of list)for(let i=0;i<n;i++){const t=i*2.39996,f=Math.sqrt((i+.5)/n),r=rad*f;d.quaternion.copy(rot);a.set(x+Math.cos(t)*r,0,z+Math.sin(t)*r).applyQuaternion(rot);d.position.copy(org).add(a);d.rotateX(-Math.sin(t)*f*.035*-1);d.rotateZ(Math.cos(t)*f*.035);d.scale.set(1,len-cut-drop*f*f,1);d.updateMatrix();m.setMatrixAt(k++,d.matrix)}m.castShadow=true;head.add(m)};
+ const rows=[];for(let i=0;i<6;i++)for(let j=0;j<3;j++)rows.push([-14.5+i*5.8,-4+j*4]);
+ tuft1(rows,44,1.85,16.5,3.2,white,new THREE.Quaternion().setFromAxisAngle(new THREE.Vector3(1,0,0),Math.PI),new THREE.Vector3(0,16.5,0));
+ const dir=new THREE.Vector3(-.625,.78,0),rq=new THREE.Quaternion().setFromUnitVectors(new THREE.Vector3(0,1,0),dir),o0=new THREE.Vector3(...q(47,72),0),sm=[[0,0]];for(let i=0;i<6;i++)sm.push([Math.cos(i*Math.PI/3)*3.9,Math.sin(i*Math.PI/3)*3.7,2.4]);
+ tuft1(sm,44,1.95,22,3,black,rq,o0);TIP.copy(o0).addScaledVector(dir,22);
+}
+const SQ=new THREE.Quaternion().setFromAxisAngle(new THREE.Vector3(0,0,1),0).multiply(new THREE.Quaternion().setFromAxisAngle(new THREE.Vector3(0,1,0),Math.PI)).multiply(new THREE.Quaternion().setFromAxisAngle(new THREE.Vector3(0,0,1),141.3*Math.PI/180)),SP=TIP.clone().applyQuaternion(SQ).negate();
+brush.scale.setScalar(.86);brush.visible=false;scene.add(brush);
+// 水と泡
+const waterM=new THREE.MeshPhysicalMaterial({color:0x9fd3e4,transparent:true,opacity:.62,roughness:.04,clearcoat:1,envMapIntensity:1.8,depthWrite:false});
+const jet=new THREE.Mesh(new THREE.CylinderGeometry(2.3,1.9,130,24,60,true),waterM);jet.geometry.translate(0,65,0);const jb=jet.geometry.attributes.position.array.slice();jet.visible=false;scene.add(jet);
+const ball=new THREE.SphereGeometry(1,14,10),dum=new THREE.Object3D();
+const ND=130,drops=new THREE.InstancedMesh(ball,waterM.clone(),ND);drops.material.opacity=.6;drops.frustumCulled=false;drops.visible=false;scene.add(drops);
+const dr=Array.from({length:ND},()=>({p:new THREE.Vector3(0,-999,0),v:new THREE.Vector3(),s:.4+Math.random()*.7}));
+// 泡：絞り出したかたまり（mound）と、ブラシで広げた薄い層（fm、厚さmm）
+const foamMat=new THREE.MeshPhysicalMaterial({color:0xffffff,roughness:.62,emissive:0x9fb4b5,emissiveIntensity:.26,envMapIntensity:.8});
+foamMat.onBeforeCompile=s=>{s.vertexShader='varying vec3 vQ;\n'+s.vertexShader.replace('#include <begin_vertex>','#include <begin_vertex>\nvQ=position;');s.fragmentShader='varying vec3 vQ;float hq(vec3 p){return fract(sin(dot(p,vec3(12.99,78.23,37.72)))*43758.5);}\n'+s.fragmentShader.replace('#include <color_fragment>','#include <color_fragment>\n{vec3 g=vQ*26.,b=floor(g),f=fract(g)-.5;float h=hq(b);diffuseColor.rgb*=1.-.13*smoothstep(.34,.18,length(f))*step(.55,h);}')};
+const moundGeo=new THREE.SphereGeometry(1,64,44);{const p=moundGeo.attributes.position,v=new THREE.Vector3();for(let i=0;i<p.count;i++){v.fromBufferAttribute(p,i);const h=v.y*.5+.5,a=Math.atan2(v.z,v.x),tw=.075*Math.sin(a+h*15)*Math.sin(Math.PI*Math.min(1,h*1.1)),lump=.05*Math.sin(3*a+1)*(1-h)+.04*Math.sin(5*a+4*h);const rr=(1-.30*h*h)*(1+tw+lump);p.setXYZ(i,v.x*rr,(v.y>0?v.y*.66+.12*Math.exp(-(v.x*v.x+v.z*v.z)/.09):v.y*.42),v.z*rr)}moundGeo.computeVertexNormals()}
+const fm=new Float32Array(nv),worked=new Float32Array(nv);let load=0; // worked：泡のある所をこすった量。増えるほど泡がつぶれて減る
+// 広げた後の泡は均一な膜にせず、濃い所と薄い所のまだらにする
+const patch=new Float32Array(nv);{const T=Float32Array.from({length:4096},()=>Math.random()),H=(x,y,z)=>T[(x*73+y*179+z*283)&4095],e=t=>t*t*(3-2*t),N=(x,y,z)=>{const a=Math.floor(x),b=Math.floor(y),c=Math.floor(z),u=e(x-a),v=e(y-b),w=e(z-c),L=(p,q,t)=>p+(q-p)*t;return L(L(L(H(a,b,c),H(a+1,b,c),u),L(H(a,b+1,c),H(a+1,b+1,c),u),v),L(L(H(a,b,c+1),H(a+1,b,c+1),u),L(H(a,b+1,c+1),H(a+1,b+1,c+1),u),v),w)};
+for(let i=0;i<nv;i++){const a=pos[i*3]+90,b=pos[i*3+1]+90,c=pos[i*3+2]+90,x=.8*a+.48*b+.36*c,y=-.6*a+.64*b+.48*c+90,z=-.6*b+.8*c+90;patch[i]=.22+.78*st(.27,.55,.55*N(x/6.5,y/6.5,z/6.5)+.30*N(x/2.8,y/2.8,z/2.8)+.15*N(z/1.2,x/1.2,y/1.2))}}
+const NF=15000,foam=new THREE.InstancedMesh(new THREE.SphereGeometry(1,9,7),foamMat,NF);foam.receiveShadow=true;foam.frustumCulled=false;foam.visible=false;den.add(foam);
+const fo=Array.from({length:NF},()=>{let v=0,t=0;do{v=Math.floor(Math.random()*nv)}while(Math.random()>patch[v]&&t++<20);const b=Math.random(),h=Math.random()*.9;return{i:v,x:pos[v*3]+nor[v*3]*h,y:pos[v*3+1]+nor[v*3+1]*h,z:pos[v*3+2]+nor[v*3+2]*h,r:(.32+1.05*b**5)*(.7+.5*patch[v]),th:.05+.42*Math.random(),q:-1}});
+// 床の表面の高さ（粘膜面側と人工歯側）。かたまりが床を突き抜けないように使う
+const GN=90,GO=-45,HU=new Float32Array(GN*GN).fill(NaN),HD=new Float32Array(GN*GN).fill(NaN);{for(let i=0;i<nv;i++){const n=nor[i*3+1],c=(Math.round(pos[i*3+2]-GO))*GN+Math.round(pos[i*3]-GO),y=pos[i*3+1];if(n>.1&&!mat[i]&&!(HU[c]>y))HU[c]=y;if(n<-.1&&!(HD[c]<y))HD[c]=y}
+ for(const H of [HU,HD])for(let t=0;t<14;t++){const o=H.slice();for(let z=1;z<GN-1;z++)for(let x=1;x<GN-1;x++){const c=z*GN+x;if(o[c]===o[c])continue;let a=0,b=0;for(const d of [1,-1,GN,-GN])if(o[c+d]===o[c+d]){a+=o[c+d];b++}if(b)H[c]=a/b}}}
+const surf=(H,x,z)=>{x-=GO;z-=GO;const a=Math.min(GN-2,Math.max(0,Math.floor(x))),b=Math.min(GN-2,Math.max(0,Math.floor(z))),u=x-a,v=z-b,g=(i,j)=>{const h=H[j*GN+i];return h===h?h:0};return (g(a,b)*(1-u)+g(a+1,b)*u)*(1-v)+(g(a,b+1)*(1-u)+g(a+1,b+1)*u)*v};
+const mounds=[];const addMound=(x,z,up,size)=>{const H=up?HU:HD,m=new THREE.Mesh(moundGeo.clone(),foamMat);m.castShadow=m.receiveShadow=true;m.frustumCulled=false;m.position.set(x,surf(H,x,z)+(up?1:-1)*2.2,z);m.visible=false;den.add(m);mounds.push({m,up,size,v:0,q:-1,H})};
+const shapeMound=d=>{if(Math.abs(d.v-d.q)<.002)return;d.q=d.v;const k=d.size*Math.cbrt(d.v),sg=d.up?1:-1,g=d.m.geometry.attributes.position,b=moundGeo.attributes.position.array,c=d.m.position;for(let i=0;i<g.count;i++){const x=b[i*3]*k,z=b[i*3+2]*k*sg,h=surf(d.H,c.x+x,c.z+z)-c.y;const sl=Math.hypot(surf(d.H,c.x+x+1,c.z+z)-surf(d.H,c.x+x-1,c.z+z),surf(d.H,c.x+x,c.z+z+1)-surf(d.H,c.x+x,c.z+z-1))/2,e=.2+Math.min(1.3,sl*.9);let y=b[i*3+1]*k*sg;y=d.up?Math.max(y,h-e):Math.min(y,h+e);g.setXYZ(i,x,y,z)}g.needsUpdate=true;d.m.geometry.computeVertexNormals()};
+const setFoam=()=>{for(let i=0;i<nv;i++)fa.array[i]=Math.min(255,fm[i]*patch[i]*102);fa.needsUpdate=true;let any=0,ch=0;for(let i=0;i<NF;i++){const f=fo[i],w=Math.min(1,Math.max(0,(fm[f.i]-f.th)/.10));any=any||w>0;if(Math.abs(w-f.q)<.02&&(w>0||f.q===0))continue;f.q=w;ch=1;dum.position.set(f.x,f.y,f.z);dum.scale.setScalar(Math.max(1e-4,f.r*w));dum.updateMatrix();foam.setMatrixAt(i,dum.matrix)}if(ch)foam.instanceMatrix.needsUpdate=true;foam.visible=!!any;for(const d of mounds){d.m.visible=d.v>.01;if(d.m.visible)shapeMound(d)}};
+const clearFoam=()=>{fm.fill(0);worked.fill(0);load=0;for(const d of mounds)d.v=0;setFoam()};
+const V0=2.3; // かたまりの体積の係数
+const foamLeft=()=>{let a=0,b=0;for(let i=0;i<nv;i+=3){a+=Math.min(1,fm[i]/.4)*area[i];b+=area[i]}return a/b+mounds.reduce((s,d)=>s+d.v,0)*.4};
+// ブラシが泡をすくい、泡のない所へ広げる
+const spread=(p,rad,wear,mm)=>{ // mm：動かした距離。その分だけ取って、その分だけ広げる
+ if(step!==1||kind!=='foam')return;const cap=tuft==='big'?1500:350,full=i=>.9*(1-.80*worked[i]);
+ // かたまりは崩れて、一部はブラシに付き、残りは周りの床に広がる
+ for(const d of mounds)if(d.v>0&&d.m.position.distanceTo(p)<rad*.8+d.size*Math.cbrt(d.v)*.7){const all=V0*d.size**3;
+  if(!d.near){d.near=[];d.wa=0;for(let i=0;i<nv;i++){if(d.up?nor[i*3+1]<.15:nor[i*3+1]>-.15)continue;const q=Math.hypot(pos[i*3]-d.m.position.x,pos[i*3+2]-d.m.position.z)/(d.size*1.45);if(q<1){const g=(1-q*q);d.near.push([i,g]);d.wa+=g*area[i]}}}
+  let t=Math.min(d.v,mm*.014);if(d.v-t<.10)t=d.v;d.v-=t;let vol=t*all;const a=Math.max(0,Math.min(vol*.5,cap-load));load+=a;vol-=a;for(const [i,g] of d.near)fm[i]=Math.min(1.5,fm[i]+g*vol/d.wa)}
+ let need=0;const r2=rad*rad,hit=[];for(let i=0;i<nv;i++){const x=pos[i*3]-p.x,y=pos[i*3+1]-p.y,z=pos[i*3+2]-p.z,q=x*x+y*y+z*z;if(q>r2)continue;
+  if(fm[i]>.05)worked[i]=Math.min(1,worked[i]+wear*(1-q/r2));const T=full(i);
+  if(fm[i]>T){const e=(fm[i]-T)*Math.min(.3,mm*.02);fm[i]-=e;if(load<cap)load+=e*area[i]*.8}else{hit.push(i);need+=(T-fm[i])*area[i]}}
+ if(need>0&&load>0){const k=Math.min(load*.12,need*Math.min(.12,mm*.011))/need;for(const i of hit)fm[i]+=(full(i)-fm[i])*k;load-=need*k}};
+const covered=()=>{let a=0,b=0;for(let i=0;i<nv;i+=3){if(fm[i]>.05||worked[i]>.05)a+=area[i];b+=area[i]}return a/b};
+const glass=new THREE.Group();{const gm=new THREE.MeshPhysicalMaterial({color:0xffffff,transparent:true,opacity:.16,roughness:.02,clearcoat:1,side:2,envMapIntensity:2,depthWrite:false});
+ const g=new THREE.Mesh(new THREE.LatheGeometry([[0,-33],[46,-33],[49,-30],[52,38],[50.6,38],[47.6,-29]].map(p=>new THREE.Vector2(...p)),72),gm);
+ const w=new THREE.Mesh(new THREE.CylinderGeometry(49.6,47.4,56,72),new THREE.MeshPhysicalMaterial({color:0x8fd0df,transparent:true,opacity:.3,roughness:.03,envMapIntensity:1.2,depthWrite:false}));w.position.y=-1;w.renderOrder=2;g.renderOrder=3;glass.add(g,w)}
+glass.visible=false;scene.add(glass);
+const NB=260,bub=new THREE.InstancedMesh(ball,new THREE.MeshPhysicalMaterial({color:0xffffff,transparent:true,opacity:.55,roughness:.05,envMapIntensity:2,depthWrite:false}),NB);bub.frustumCulled=false;glass.add(bub);
+const bb=Array.from({length:NB},()=>{const a=Math.random()*7,r=Math.sqrt(Math.random())*42;const tb=Math.random()<.6,q=Math.sqrt(Math.random())*9;return{x:tb?34+Math.cos(a)*q*.8:Math.cos(a)*r,z:tb?6+Math.sin(a)*q*.8:Math.sin(a)*r,t:Math.random(),s:.35+Math.random()*.8,k:.25+Math.random()*.4}});
+
+// 錠剤
+const tablet=new THREE.Mesh(new THREE.LatheGeometry([[0,-2.4],[8.2,-2.4],[9.6,-1.2],[9.6,1.2],[8.2,2.4],[0,2.4]].map(p=>new THREE.Vector2(...p)),48),new THREE.MeshPhysicalMaterial({color:0x0f8296,roughness:.7}));tablet.position.set(34,-30,6);glass.add(tablet);
+// 泡タイプの容器。原点は吐出口
+const bottle=new THREE.Group(),pump=new THREE.Group();{const m=(c,o={})=>new THREE.MeshPhysicalMaterial({color:c,roughness:.3,clearcoat:.6,clearcoatRoughness:.15,...o}),L=(p,mt)=>{const x=new THREE.Mesh(new THREE.LatheGeometry(p.map(q=>new THREE.Vector2(...q)),56),mt);x.castShadow=true;return x},wh=m(0xf6f8f7),bd=m(0xdcebea);
+ const c=document.createElement('canvas');c.width=1024;c.height=256;const g=c.getContext('2d');g.fillStyle='#fff';g.fillRect(0,0,1024,256);g.fillStyle='#2d7f7c';g.fillRect(0,0,1024,26);g.fillStyle='#1d2b2c';g.textAlign='center';g.font='700 62px Meiryo,"Hiragino Sans","Noto Sans JP",sans-serif';for(const x of [256,768]){g.fillText('義歯洗浄剤',x,130);g.font='400 40px Meiryo,"Hiragino Sans","Noto Sans JP",sans-serif';g.fillText('泡タイプ',x,196);g.font='700 62px Meiryo,"Hiragino Sans","Noto Sans JP",sans-serif'}
+ const tx=new THREE.CanvasTexture(c);tx.encoding=THREE.sRGBEncoding;
+ const b=L([[0,-60],[15,-60],[17,-57.5],[17,-17],[15,-11],[9.5,-7.5],[9.5,-5]],bd);const lb=new THREE.Mesh(new THREE.CylinderGeometry(17.15,17.15,32,56,1,true),m(0xffffff,{map:tx,clearcoat:.2}));lb.position.y=-38;lb.rotation.y=-Math.PI/2-.24;
+ const cap=L([[10.6,-9],[10.6,0],[9.8,1],[4,1],[3.6,1.4]],wh);
+ const hd=L([[3.4,-4],[3.4,3],[8.6,3.4],[9.2,4.4],[9.2,8],[8,9.6],[0,10]],wh);const sp=new THREE.Mesh(new THREE.TubeGeometry(new THREE.CatmullRomCurve3([[-4,6.6,0],[-22,7.4,0],[-37,6.6,0],[-42.6,4,0],[-44,0,0]].map(p=>new THREE.Vector3(...p))),40,2.9,18),wh);sp.castShadow=true;pump.add(hd,sp);
+ const all=new THREE.Group();all.add(b,lb,cap,pump);all.position.x=44;bottle.add(all)}
+const blob=new THREE.Mesh(new THREE.SphereGeometry(1,18,12),new THREE.MeshPhysicalMaterial({color:0xffffff,roughness:.5,emissive:0x8fa9ab,emissiveIntensity:.32}));bottle.add(blob);bottle.visible=false;scene.add(bottle);
+// 泡をのせる道すじ：歯列に沿って一周。泡の粒ごとに、のる順番を決めておく
+const ring=u=>{const a=(-1+2*u)*Math.PI*.80,q=Math.abs(a);return new THREE.Vector3(Math.sin(a)*24,0,q<1.75?-11+Math.cos(a)*33:-11+Math.cos(1.75)*33-(q-1.75)*15)};
+const RP=Array.from({length:81},(_,i)=>ring(i/80));addMound(0,-5,true,14.9);addMound(0,-4,false,14.4); // 1プッシュで約半分。表と裏に1つずつ
+// 状態
+var step=-1,tuft='big',kind=null,busy=false,yaw=-.28,pitch=.12,ty=yaw,tp=pitch,job=null,need=true;
+const brushing=()=>step===0||(step===1&&!!kind&&!busy)||(step===1&&sweeping);var sweeping=false,rubbed=false,flow=0; // flow：浸漬後にすすいだ量
+const amt=()=>{let a=0,an=0,b=0,bn=0;for(let i=0;i<nv;i+=5){const t=thick[i]/255;if(t<.2)continue;if(nar[i]>110){b+=wide[i];bn+=t}else{a+=wide[i];an+=t}}return[a/an,b/bn]};
+const spots=()=>{let a=0,b=0;for(let i=0;i<nv;i+=5){a+=dp[i];b+=deep[i]/255}return a/b};
+const B=(id,t,f,o={})=>`<button id="${id}"${o.p!=null?` aria-pressed="${o.p}"`:''}${o.n?' class="next"':''}${busy||o.d?' disabled':''}>${t}</button>`;
+function ui(){
+ const [w,n]=amt();let c='',d='';
+ if(step<0){c=busy?'赤く着色したのがデンチャープラーク':'';d=busy?'':B('start','はじめる',0,{n:1});$('dock').hidden=busy}else $('dock').hidden=false;
+ if(step===0){c=busy?'流水の下でこすると、取れた汚れが入れ歯に残りにくい':w>.93?'赤く着色したのがデンチャープラーク。ブラシでこすって落とす':w>.08?'洗浄剤なしでは落ちにくい。同じ所を繰り返しこする':n>.4?'粘膜面のくぼみと歯の間にまだ残っている':n>.015?'大まかには落ちたが、細かい所に残っている。小さな毛束を使う':spots()>.25?'くぼみに点状に残っている。小さな毛束で何度もこする':'ほぼ落ちたが、数か所に点状に残る。ここはブラシだけでは落ちない';d=B('big','大きな毛束',0,{p:tuft==='big'})+B('small','小さな毛束',0,{p:tuft==='small'})+B('auto','自動')+B('go','洗浄剤へ',0,{n:1})}
+ if(step===1){const e=spots();
+  c=!kind?'ブラシで落としきれない汚れに、義歯洗浄剤を使う。使う種類を選ぶ':sweeping?(kind==='foam'?'泡をブラシで全体に広げながらこする':'浸漬で薄くなった汚れを、ブラシでこすって落とす'):busy?(kind==='foam'?'泡タイプの洗浄剤を適量のせる':'錠剤を入れた水に浸漬する。時間は製品の指定に従う'):!rubbed||e>.02||w>.3||n>.015?rubbed?(kind==='foam'&&w>.05&&covered()<.85?'泡がまだ広がっていない所がある':w>.3?'広い面に残っている':'細かい所に残っている。小さな毛束を使う'):(kind==='foam'?'泡をのせただけでは落ちない。ブラシで全体に広げながらこする':'汚れは薄くなるが、完全には落ちない。この後、義歯用ブラシでこする'):'ブラシだけでは落ちなかった汚れも落ちた';
+  d=kind?B('big','大きな毛束',0,{p:tuft==='big'})+B('small','小さな毛束',0,{p:tuft==='small'})+B('auto','自動')+B('go','すすぎへ',0,{n:1}):B('foam','泡タイプ')+B('soak','浸漬タイプ')+B('back','ブラシへ戻る')}
+ if(step===2){const f=kind==='soak'?Math.max(0,1-flow/160):foamLeft();c=busy||f>.1?'使う前に、流水でよくすすぐ':w>.3||n>.3||spots()>.3?'ブラシでこすり残した汚れが、そのまま残る':rem>CLEAN?(kind==='foam'?'細かい所に少し残っている。義歯用ブラシを使うと落ちる':'細かい所に少し残っている。義歯用ブラシを使うと落ちる'):'すすいだ後は乾燥させず、水を入れた容器で保管する';d=B('auto','すすぐ',0,{n:f>.1,d:f<=.02})+(rem>CLEAN&&f<=.02?B('redo','もう一度こする'):'')+B('again','はじめから',0,{n:f<=.1})}
+ if(!busy&&step<2&&marks.some(m=>!m.done))c=step?'丸印の所に残っている。小さな毛束でこする':'丸印の所に残っている。ブラシだけでは落ちない所もある';
+ $('find').hidden=busy||step<0||step>1||(step===1&&!rubbed)||!(rem>CLEAN&&rem<10);
+ if(c&&!c.endsWith('。'))c+='。';
+ if($('cap').textContent!==c)$('cap').textContent=c;if($('dock').dataset.h!==d){$('dock').innerHTML=d;$('dock').dataset.h=d}need=true}
+const ease=t=>t*t*(3-2*t);
+function run(ms,f,end){if(calm)ms=Math.min(ms,300);busy=true;job={t0:performance.now(),ms,f,end};ui()}
+const v3=()=>new THREE.Vector3(),tmp=v3(),tq=new THREE.Quaternion(),tm=new THREE.Matrix4();
+// mm：こすった距離。大きな毛束は4〜5回、小さな毛束は3回ほどの往復で落ちる
+function scrub(p,n,f,mm=0){if(step===2)flow+=mm;if(step<2)f=mm*(tuft==='big'?.013:.048);const helped=i=>step===1&&(kind!=='foam'||fm[i]>.05||worked[i]>.05)?1:.45; /* 洗浄剤なしでは落ちにくい */ const r=step<2?(tuft==='big'?13:5.6):13,r2=r*r;
+ if(step<2){for(let i=0;i<nv;i++){const x=pos[i*3]-p.x,y=pos[i*3+1]-p.y,z=pos[i*3+2]-p.z,q=x*x+y*y+z*z;if(q>r2||!(wide[i]||dp[i]))continue;if(nor[i*3]*n.x+nor[i*3+1]*n.y+nor[i*3+2]*n.z<-.25)continue;
+   const k=(1-q/r2)*helped(i);wide[i]=Math.max(low(i),wide[i]-f*k);if(step===1)rubbed=true;dp[i]=Math.max(lowd(i),dp[i]-f*k*(tuft==='big'?.7:step===0?.7:1))}spread(p,r,mm*.007,mm);sync();checkMarks();if(kind==='foam'&&step===1)setFoam()}
+ else{for(let i=0;i<nv;i++)if(fm[i]){const x=pos[i*3]-p.x,y=pos[i*3+1]-p.y,z=pos[i*3+2]-p.z;if(x*x+y*y+z*z<r2*1.3)fm[i]=Math.max(0,fm[i]-f*.5)}for(const d of mounds)if(d.v&&d.m.position.distanceTo(p)<r+d.size*.6)d.v=Math.max(0,d.v-f*.4);setFoam()}}
+// 残っている所を探す：近い点をまとめ、丸印を付け、見える向きへ回す
+const left=i=>wide[i]>.16||dp[i]>.25;let marks=[],turnTo=-1;
+const ringT=(()=>{const c=document.createElement('canvas');c.width=c.height=128;const g=c.getContext('2d');for(const [w,col] of [[15,'#fff'],[7,'#10595f']]){g.lineWidth=w;g.strokeStyle=col;g.beginPath();g.arc(64,64,52,0,7);g.stroke()}return new THREE.CanvasTexture(c)})();
+function unmark(){for(const m of marks){den.remove(m.s);m.s.material.dispose()}marks=[];turnTo=-1}
+function showLeft(){
+ {const moved=marks.some(m=>m.done),pv=turnTo;unmark();turnTo=moved?-1:pv;const L=[];for(let i=0;i<nv;i++)if(left(i))L.push(i);const used=new Set();
+  for(const i of L){if(used.has(i))continue;const c=[],p=V3(i);for(const j of L)if(!used.has(j)&&V3(j).distanceTo(p)<6&&N3(j).dot(N3(i))>.35){used.add(j);c.push(j)}
+   const m=v3(),n=v3();let w=0;for(const j of c){const a=area[j]+1e-6;m.addScaledVector(V3(j),a);n.addScaledVector(N3(j),a);w+=a}m.multiplyScalar(1/w);let R=0;for(const j of c)R=Math.max(R,V3(j).distanceTo(m));
+   marks.push({c,p:m,n:n.normalize(),w,r:Math.min(6.5,Math.max(3,R+1.2))})}
+  marks.sort((a,b)=>b.w-a.w);marks.length=Math.min(6,marks.length);for(const m of marks){m.s=new THREE.Sprite(new THREE.SpriteMaterial({map:ringT,depthTest:false,transparent:true}));m.s.scale.setScalar(m.r*2.3);m.s.position.copy(m.p);m.s.renderOrder=9;den.add(m.s)}
+  // 泡に隠れて見えないので、丸印の所だけ泡をよける
+  if(step===1&&kind==='foam'){for(let i=0;i<nv;i++)if(fm[i]>0){const q=V3(i);if(marks.some(m=>m.p.distanceTo(q)<m.r+1.5)){fm[i]=0;worked[i]=Math.max(worked[i],.5)}}setFoam()}}
+ if(!marks.length)return;do turnTo=(turnTo+1)%marks.length;while(marks[turnTo].done);face(marks[turnTo])}
+const V3=i=>new THREE.Vector3(pos[i*3],pos[i*3+1],pos[i*3+2]),N3=i=>new THREE.Vector3(nor[i*3],nor[i*3+1],nor[i*3+2]);
+function face(m){const cand=[],q=new THREE.Quaternion(),ax=new THREE.Vector3(1,0,0),ay=new THREE.Vector3(0,1,0),q2=new THREE.Quaternion();
+ for(let a=-.6;a<3.7;a+=.22)for(let b=-Math.PI;b<Math.PI;b+=.26){q.setFromAxisAngle(ax,a).multiply(q2.setFromAxisAngle(ay,b));const p=m.p.clone().applyQuaternion(q),n=m.n.clone().applyQuaternion(q),d=n.dot(cam.position.clone().sub(p).normalize());if(d>.3)cand.push({a,b,p,q:q.clone(),s:d-.05*Math.abs(a-tp)-.03*Math.abs(b+.28)})}
+ cand.sort((x,y)=>y.s-x.s);let best=cand[0];const keep=den.quaternion.clone();
+ for(const c of cand.slice(0,70)){den.quaternion.copy(c.q);den.updateMatrixWorld(true);const d=c.p.clone().sub(cam.position),D=d.length();ray.set(cam.position,d.normalize());const h=ray.intersectObject(hitM)[0];if(!h||h.distance>D-2.2){best=c;break}}
+ den.quaternion.copy(keep);den.updateMatrixWorld(true);if(best){tp=best.a;ty=best.b}need=true}
+const checkMarks=()=>{for(const m of marks)if(!m.done&&m.c.reduce((a,j)=>a+(left(j)?area[j]:0),0)<m.w*.08){m.done=true;m.s.visible=false}};
+let bp=v3(),bn=new THREE.Vector3(0,1,0),bt=null,wob=0;
+// 毛束は立てて毛先を当てる。粘膜面のくぼみには上から入れる
+const stand=n=>{const m=n.clone();if(m.y>.08)m.lerp(new THREE.Vector3(0,1,0),.7).normalize();return m};
+function place(p,n){bt={p:p.clone(),n:stand(n)}} // 模型の座標
+const ray=new THREE.Raycaster();
+function pick(e){const r=cv.getBoundingClientRect();ray.setFromCamera(new THREE.Vector2((e.clientX-r.left)/r.width*2-1,1-(e.clientY-r.top)/r.height*2),cam);const h=ray.intersectObject(hitM)[0];if(!h)return null;return{p:den.worldToLocal(h.point.clone()),n:h.face.normal.clone()}}
+let drag=null;
+cv.onpointerdown=e=>{if(busy||step<0)return;cv.setPointerCapture(e.pointerId);const h=(step!==1||brushing())&&pick(e);drag={x:e.clientX,y:e.clientY,rub:!!h,last:h&&h.p};if(h){place(h.p,h.n);scrub(h.p,h.n,.3,1)}need=true};
+cv.onpointermove=e=>{if(busy||step<0)return;if(drag&&!drag.rub){ty+=(e.clientX-drag.x)*.008;tp+=(e.clientY-drag.y)*.008;drag.x=e.clientX;drag.y=e.clientY;need=true;return}
+ const h=(step!==1||brushing())&&pick(e);cv.style.cursor=h?'none':'grab';if(h){if(drag){const d=drag.last?drag.last.distanceTo(h.p):0,n=Math.min(6,Math.ceil(d/4)||1);for(let i=1;i<=n;i++)scrub(drag.last?tmp.lerpVectors(drag.last,h.p,i/n):h.p,h.n,.24,d/n);drag.last=h.p;wob+=d}place(h.p,h.n)}else if(!drag)bt=null;need=true};
+cv.onpointerup=cv.onpointercancel=()=>{if(drag){drag=null;ui()}};cv.onpointerleave=()=>{if(!drag&&!busy)bt=null;need=true};
+$('turn').onclick=()=>{tp=Math.cos(tp)>0?Math.PI*.93:.12;need=true};
+// 自動の経路
+const route=side=>{const c=[];for(let i=0;i<nv;i+=37)if((side>0?nor[i*3+1]>.15:nor[i*3+1]<.15)&&(thick[i]>50||deep[i]>90||step===2||(step===1&&kind==='foam'&&tuft==='big'))&&(tuft==='big'||step===2||nar[i]>70))c.push(i);
+ const key=i=>{const a=Math.atan2(pos[i*3],pos[i*3+2]+12);return Math.round(a/.22)*100+(Math.round(a/.22)%2?1:-1)*Math.hypot(pos[i*3],pos[i*3+2]+12)};return c.sort((a,b)=>key(a)-key(b))};
+function auto(){sweeping=rubbed=true;let A=route(1),Z=route(-1);const slow=step===0?.6:1,rep=a=>step===0?[...a,...a.slice().reverse(),...a,...a.slice().reverse(),...a]:[...a,...a.slice().reverse(),...a];if(step<2){A=rep(A);Z=rep(Z)}let at=0,half=0;tp=.12;const all=A.length+Z.length;let sm=null;
+ run(step===0?25000:step===1?15000:7600,k=>{const to=Math.min(all,Math.floor(k*all*1.02));if(to>A.length&&!half){half=1;tp=Math.PI*.93}
+  let last=null;for(;at<to;at++){const i=at<A.length?A[at]:Z[at-A.length],p=tmp.set(pos[i*3],pos[i*3+1],pos[i*3+2]).clone(),n=new THREE.Vector3(nor[i*3],nor[i*3+1],nor[i*3+2]);
+   // まとめて落とす
+   const r=step<2?(tuft==='big'?9:4.6):0;if(step<2){for(let j=0;j<nv;j++){if(!wide[j]&&!dp[j])continue;const x=pos[j*3]-p.x,y=pos[j*3+1]-p.y,z=pos[j*3+2]-p.z;if(x*x+y*y+z*z<r*r){wide[j]=Math.max(low(j),wide[j]-slow*(tuft==='big'?.017:.075));dp[j]=Math.max(lowd(j),dp[j]-slow*(tuft==='big'?.013:.06))}}}else{for(let j=0;j<nv;j++)if(fm[j]){const x=pos[j*3]-p.x,y=pos[j*3+1]-p.y,z=pos[j*3+2]-p.z;if(x*x+y*y+z*z<150)fm[j]=Math.max(0,fm[j]-.12)}for(const d of mounds)if(d.v&&d.m.position.distanceTo(p)<12+d.size*.6)d.v=Math.max(0,d.v-.15)}if(step===1&&kind==='foam'&&at%4===0)for(let q=0;q<2;q++)spread(p,tuft==='big'?12:6,.008,1.3);last={p,n:stand(n)}}
+  if(last){sm=sm||{p:last.p.clone(),n:last.n.clone()};sm.p.lerp(last.p,.3);sm.n.lerp(last.n,.2).normalize();bt={p:sm.p,n:sm.n};wob+=3;if(step<2){sync()}if(step===2||kind==='foam')setFoam()}
+ },()=>{if(step<2){if(step===1&&kind==='foam'){if(tuft==='big'){for(let i=0;i<nv;i++){worked[i]=Math.max(worked[i],.7);fm[i]=.9*(1-.80*worked[i])}for(const d of mounds)d.v=0}setFoam()}for(let i=0;i<nv;i++){if(tuft==='big'||nar[i]>70)wide[i]=low(i);dp[i]=lowd(i)}sync()}sweeping=false;if(step===2){flow=999;clearFoam()}bt=null;tp=.12})}
+$('find').onclick=()=>{if(busy)return;bt=null;tuft='small';showLeft();ui()};
+$('dock').onclick=e=>{const b=e.target.closest('button');if(!b||busy)return;const id=b.id;bt=null;
+ if(id==='start')return intro();
+ if(id==='big'||id==='small'){tuft=id;return ui()}
+ unmark();
+ if(id==='auto')return auto();
+ if(id==='redo'){step=1;tuft='small';rubbed=true;worked.fill(.5);showLeft();return ui()}
+ if(id==='back')step=0;
+ if(id==='go'){step++;if(step===1)kind=null;if(step===2){glass.visible=false}}
+ if(id==='again'){step=0;tuft='big';kind=null;uF.value=0;clearFoam();reset()}
+ if(id==='foam'||id==='soak'){kind=id;rubbed=false;flow=0;clearFoam();const w0=wide.slice(),d0=dp.slice(),lp=(a,b,k)=>a+(b-a)*k,cl=x=>Math.min(1,Math.max(0,x));
+  const act=k=>{for(let i=0;i<nv;i++){dp[i]=d0[i]*(1-(id==='foam'?0:.1)*k);wide[i]=w0[i]*(1-(id==='foam'?0:.06)*k)}uF.value=(id==='foam'?0:.45)*k;sync()};
+  tp=.12;ty=-.28;const NX=-3,y0=yaw;
+  if(id==='foam'){bottle.visible=true;
+   return run(8500,k=>{ // 容器を寄せる→粘膜面に1プッシュ→裏返す→人工歯の側に1プッシュ→容器を下げる
+    const in_=ease(cl(k/.11)),A=cl((k-.14)/.20),F=ease(cl((k-.38)/.15)),C=cl((k-.57)/.20),out=ease(cl((k-.86)/.14)),w=in_*(1-out);
+    tp=pitch=lp(.12,Math.PI*.98,F-out*F);
+    yaw=ty=lp(lp(y0,-Math.PI/2,in_),-.28,out);
+    den.position.set((NX-4)*w,0,0);
+    const on=(A>0&&A<1)||(C>0&&C<1),t=A<1?A:C;bottle.position.set(NX+lp(80,0,in_)+out*80,29+Math.sin(F*Math.PI)*12,0);pump.position.y=on?-4.2*Math.sin(Math.PI*Math.min(1,t*1.05)):0;
+    const land=(k<.5?11:4)+(k<.5?A:C)*8;blob.visible=on&&t<.93;blob.position.y=(land-bottle.position.y)/2-1;blob.scale.set(4.2+.3*Math.sin(k*300),Math.max(1,(bottle.position.y-land)/2),4.2+.3*Math.cos(k*260));
+    mounds[0].v=Math.pow(ease(A),1.6);mounds[1].v=Math.pow(ease(C),1.6);setFoam();act(k)},
+   ()=>{bottle.visible=false;den.position.set(0,0,0);mounds.forEach(d=>d.v=1);setFoam();yaw=ty=-.28;pitch=tp=.12;tuft='big'})}
+  glass.visible=true;tablet.scale.setScalar(1);
+  return run(9000,k=>{den.position.y=34*(1-ease(cl((k-.10)/.14)))*ease(cl(k/.06))+38*ease(cl((k-.90)/.08));const m=cl((k-.2)/.68);tablet.scale.set(1-.55*m,1-.8*m,1-.55*m);tablet.position.y=-32.4+2.4*tablet.scale.y;act(ease(m))},()=>{glass.visible=false;den.position.set(0,0,0);tuft='big'})}
+ ui()};
+// カメラ：並べた画面(W)、ズームアップ(C)、普段の画面(N)
+const V=(x,y,z)=>new THREE.Vector3(x,y,z),CN={p:V(),t:V()},CW={p:V(),t:V()},CC={p:V(),t:V()},LD=V(),tabs=[0,1].map(()=>{const m=tablet.clone();m.material=tablet.material;m.castShadow=true;scene.add(m);return m});
+let lineup=true;const look=(a,b,k)=>{cam.position.lerpVectors(a.p,b.p,k);cam.lookAt(tmp.lerpVectors(a.t,b.t,k));need=true};
+const kit=[...document.querySelectorAll('#kit p')],anchor=[V(),V(),V(),V()];
+const range=n=>{const c=sun.shadow.camera;c.left=c.bottom=-n;c.right=c.top=n;c.updateProjectionMatrix()};
+function arrange(){const tall=cam.aspect<.85,f=-34,put=(x,z)=>{const a=.2;bottle.rotation.y=a;bottle.position.set(x-44*Math.cos(a),f+60,z+44*Math.sin(a))};
+ if(tall){LD.set(0,f+15,92);put(-26,-84);brush.position.set(-44,f+7,8);tabs[0].position.set(24,f+2.4,-82);tabs[1].position.set(44,f+2.4,-72);anchor[0].set(0,f,128);anchor[1].set(24,f,15);anchor[2].set(-26,f,-60);anchor[3].set(34,f,-56)}
+ else{LD.set(-54,f+15,4);put(18,-42);brush.position.set(0,f+7,46);tabs[0].position.set(60,f+2.4,-46);tabs[1].position.set(82,f+2.4,-36);anchor[0].set(-54,f,38);anchor[1].set(66,f,41);anchor[2].set(18,f,-18);anchor[3].set(71,f,-20)}
+ brush.quaternion.setFromAxisAngle(V(1,0,0),-Math.PI/2);head.rotation.set(0,0,0);head.position.set(0,0,0);bottle.visible=brush.visible=true;blob.visible=false;pump.position.y=0;den.position.copy(LD);
+ const d=tall?152/(2*Math.tan(14*Math.PI/180)*cam.aspect):Math.max(300,226/(2*Math.tan(14*Math.PI/180)*cam.aspect));CW.t.set(tall?0:9,f+14,tall?18:4);CW.p.set(CW.t.x,CW.t.y+d*.60,CW.t.z+d*.80);
+ CC.t.copy(LD).add(V(0,1,3));const c=Math.max(82,70/Math.min(1,cam.aspect));CC.p.copy(CC.t).add(V(0,c*.74,c*.67))}
+function tags(){const w=cv.clientWidth,h=cv.clientHeight;cam.updateMatrixWorld();kit.forEach((e,i)=>{const q=tmp.copy(anchor[i]).project(cam);e.style.transform=`translate(${((q.x+1)/2*w).toFixed(1)}px,${((1-q.y)/2*h).toFixed(1)}px) translateX(-50%)`})}
+function size(){const w=cv.clientWidth,h=cv.clientHeight;R3.setPixelRatio(Math.min(devicePixelRatio||1,2));R3.setSize(w,h,false);cam.aspect=w/h;const d=Math.max(172,150/Math.min(1,cam.aspect)*1.14);CN.p.set(0,d*.70,d*.74);CN.t.set(0,-13,2);cam.updateProjectionMatrix();if(lineup){if(!busy){arrange();look(CW,CW,0);tags()}}else look(CN,CN,0);need=true}
+function intro(){$('kit').hidden=true;$('cap').className='on';const L=V().copy(LD),cl=x=>Math.min(1,Math.max(0,x));
+ run(5600,k=>{const a=ease(cl(k/.36)),b=ease(cl((k-.66)/.34));
+  if(k>.40){bottle.visible=brush.visible=false;tabs.forEach(t=>t.visible=false);lineup=false}
+  den.position.lerpVectors(L,V(),b);const C={p:CC.p.clone().add(den.position).sub(L),t:CC.t.clone().add(den.position).sub(L)};
+  if(b)look(C,CN,b);else{C.p.lerp(C.t,.10*cl((k-.30)/.36));look(CW,C,a)}},
+ ()=>{lineup=false;den.position.set(0,0,0);bottle.visible=brush.visible=false;tabs.forEach(t=>t.visible=false);range(60);bottle.rotation.y=0;$('cap').className='';look(CN,CN,0);step=0;$('rate').hidden=false;$('turn').hidden=false})}
+const ro=new ResizeObserver(size);ro.observe(cv);
+let vis=true;const io=new IntersectionObserver(e=>{vis=e[0].isIntersecting;need=true});io.observe(cv);
+const X=new THREE.Vector3(1,0,0),Y=new THREE.Vector3(0,1,0);let prev=0;
+function frame(t){
+ const dt=Math.min(.05,(t-prev)/1000||0);prev=t;
+ if(job){const k=Math.min(1,(t-job.t0)/job.ms);job.f(k);if(k>=1){const e=job.end;job=null;busy=false;e&&e();ui()}need=true}
+ const q=calm?1:1-Math.exp(-dt*7);yaw+=(ty-yaw)*q;pitch+=(tp-pitch)*q;if(Math.abs(ty-yaw)+Math.abs(tp-pitch)>.0005)need=true;
+ den.quaternion.setFromAxisAngle(X,pitch).multiply(tq.setFromAxisAngle(Y,yaw));den.updateMatrixWorld();
+ const on=!!bt&&(step!==1||brushing());brush.visible=lineup||(on&&step<2);jet.visible=drops.visible=on&&step===2;
+ if(on){const p=den.localToWorld(bt.p.clone()),n=bt.n.clone().applyQuaternion(den.quaternion);if(n.y<.25&&n.z<.25)n.lerp(cam.position.clone().normalize(),.6).normalize();bp.copy(p);bn.lerp(n,.35).normalize();
+  if(step<2){const vv=cam.position.clone().normalize(),up=bn.clone(),hx=tuft==='big'?new THREE.Vector3(.86,-.1,.5):new THREE.Vector3(1,0,-.12);hx.addScaledVector(up,-hx.dot(up)).normalize();const hz=v3().crossVectors(hx,up);tm.makeBasis(hx,up,hz);brush.quaternion.setFromRotationMatrix(tm);brush.position.copy(p).addScaledVector(hx,Math.sin(wob*.55)*1.6);
+   if(tuft==='big'){head.rotation.set(0,0,.03);head.position.set(0,-.6,0)}else{head.quaternion.copy(SQ);head.position.copy(SP)}}
+  else{jet.position.copy(p);const a=jet.geometry.attributes.position;for(let i=0;i<a.count;i++){const y=jb[i*3+1],s=1+.10*Math.sin(y*.35+t*.02)+.07*Math.sin(y*.9+t*.031+jb[i*3]);a.array[i*3]=jb[i*3]*s;a.array[i*3+2]=jb[i*3+2]*s}a.needsUpdate=true;jet.geometry.computeVertexNormals();
+   dr.forEach((d,i)=>{d.v.y-=170*dt;d.p.addScaledVector(d.v,dt);if(d.p.y<-34){d.p.copy(p);const a=Math.random()*7,s=12+Math.random()*34;d.v.set(Math.cos(a)*s,14+Math.random()*34,Math.sin(a)*s)}dum.position.copy(d.p);dum.scale.setScalar(d.s);dum.updateMatrix();drops.setMatrixAt(i,dum.matrix)});drops.instanceMatrix.needsUpdate=true}
+  need=true}
+ if(glass.visible){bb.forEach((b,i)=>{b.t=(b.t+dt*b.k)%1;dum.position.set(b.x+Math.sin(b.t*9+i)*.8,-30+b.t*56,b.z);dum.scale.setScalar(b.s*(.5+b.t*.7));dum.updateMatrix();bub.setMatrixAt(i,dum.matrix)});bub.instanceMatrix.needsUpdate=true;need=!calm||need}
+ for(const m of marks)if(!m.done){const p=den.localToWorld(m.p.clone());m.s.visible=m.n.clone().applyQuaternion(den.quaternion).dot(cam.position.clone().sub(p).normalize())>.12}
+ if(need&&vis){need=false;R3.render(scene,cam)}
+ if(!window.__stop)requestAnimationFrame(frame)}
+size();setFoam();ui();$('load').remove();range(125);window.__t={left:()=>marks.filter(m=>!m.done).map(m=>{const p=den.localToWorld(m.p.clone()).project(cam),r=cv.getBoundingClientRect();return[r.left+(p.x+1)/2*r.width,r.top+(1-p.y)/2*r.height,m.s.visible,m.done]}),cur:()=>turnTo,rate,amt,spots,frame,R:()=>{need=true;prev=0;pitch=tp;yaw=ty;frame(performance.now())}};requestAnimationFrame(frame);
+})().catch(e=>{console.error(e);const l=document.getElementById('load');if(l)l.textContent='立体模型を表示できませんでした。説明は下にあります。'});
+</script>
+</body>
+</html>
