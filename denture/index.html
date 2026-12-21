@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>入れ歯の清掃の基本</title>
-<meta name="description" content="上顎の総義歯の3Dモデルで、入れ歯の清掃を試せるページ。赤く着色したデンチャープラークを義歯用ブラシでこすり、義歯洗浄剤を使い、すすぐ。回転させて粘膜面と歯の面の両方を見られる。Denture cleaning, 3D complete denture simulator.">
+<meta name="description" content="上顎の総義歯の3Dモデルで、入れ歯の清掃を試せるページ。赤紫色に着色したデンチャープラークを義歯用ブラシでこすり、義歯洗浄剤を使い、すすぐ。回転させて粘膜面と歯の面の両方を見られる。Denture cleaning, 3D complete denture simulator.">
 <style>
 :root{color-scheme:light;--ink:#1d2b2c;--sub:#4c5f60;--stain:#b0145a;--paper:#fff}
 *{box-sizing:border-box;min-width:0}
@@ -38,10 +38,10 @@ a{color:inherit}
 @media(max-width:520px){#dock button{padding:0 11px;font-size:14.5px}#dock .next{margin-left:3px}}
 </style>
 <main id="hero">
-<canvas id="c" role="img" aria-label="上顎の総義歯の立体模型。デンチャープラークを赤く着色している"></canvas>
+<canvas id="c" role="img" aria-label="上顎の総義歯の立体模型。デンチャープラークを赤紫色に着色している"></canvas>
 <h1>入れ歯の清掃の基本</h1>
-<div id="kit"><h2>今回使うもの</h2><p>義歯の汚れ（デンチャープラーク）を<br>赤く着色した義歯</p><p>義歯用ブラシ</p><p>義歯洗浄剤（泡タイプ）</p><p>義歯洗浄剤（錠剤）</p></div>
-<p id="rate" hidden>赤く着色した汚れの残存度<span id="pct" role="img"></span><strong id="done" hidden>よくできました</strong><button id="find" hidden>残っている所を見る</button></p>
+<div id="kit"><h2>今回使うもの</h2><p>義歯の汚れ（デンチャープラーク）を<br>赤紫色に着色した義歯</p><p>義歯用ブラシ</p><p>義歯洗浄剤（泡タイプ）</p><p>義歯洗浄剤（錠剤）</p></div>
+<p id="rate" hidden>赤紫色に着色した汚れの残存度<span id="pct" role="img"></span><strong id="done" hidden>よくできました</strong><button id="find" hidden>残っている所を見る</button></p>
 <p id="fast" hidden><b><svg viewBox="0 0 26 16" aria-hidden="true"><path d="M1 1l11 7-11 7zM13 1l11 7-11 7z"/></svg>早送り中</b>実際には、もっと時間を<br>かけてこする必要がある。</p>
 <button id="turn" hidden>裏返す</button>
 <p id="load">読み込み中</p>
@@ -65,7 +65,7 @@ footer{max-width:1080px;margin:auto;padding:30px max(5vw,20px) 60px;font-size:14
 <section><h2>軟質リライン材を使った入れ歯</h2><p>入れ歯の裏側にやわらかい材料（軟質リライン材）が使われている場合、かたいブラシでこすると表面を傷めることがあります。必ずかかりつけの歯科医院で使い方を確認してください。</p></section>
 <section><h2>ブラシの交換</h2><p>毛先が開いてきたら、汚れが落ちにくくなるため、交換の目安です。使った後は水でよく流し、乾かして保管します。</p></section>
 </article>
-<footer>洗浄剤の使用方法、使用頻度、併用の可否は、製品の表示に従ってください。分からないことは、かかりつけの歯科医院に相談してください。<br>デンチャープラークは、見やすいように赤く着色して示しています。ばいきんの量は、入れ歯の裏と表の汚れを合わせて、始める前を10個としたときの目安です。汚れの付き方と落ち方は説明用で、実測値ではありません。自動でこする場面は早送りで、実際にはもっと時間をかけてこする必要があります。<br>利益相反　このページの作成者のひとりは、泡タイプの義歯洗浄剤の特許の発明者です。<br>出典 <a href="https://www.denture--care.com">Denture Care Project</a></footer>
+<footer>洗浄剤の使用方法、使用頻度、併用の可否は、製品の表示に従ってください。分からないことは、かかりつけの歯科医院に相談してください。<br>デンチャープラークは、見やすいように赤紫色に着色して示しています。ばいきんの量は、入れ歯の裏と表の汚れを合わせて、始める前を10個としたときの目安です。汚れの付き方と落ち方は説明用で、実測値ではありません。自動でこする場面は早送りで、実際にはもっと時間をかけてこする必要があります。<br>利益相反　このページの作成者のひとりは、泡タイプの義歯洗浄剤の特許の発明者です。<br>出典 <a href="https://www.denture--care.com">Denture Care Project</a></footer>
 
 <script src="https://cdn.jsdelivr.net/npm/three@0.147.0/build/three.min.js"></script>
 <script src="mesh30.js"></script>
@@ -226,8 +226,8 @@ const spots=()=>{let a=0,b=0;for(let i=0;i<nv;i+=5){a+=dp[i];b+=deep[i]/255}retu
 const B=(id,t,f,o={})=>`<button id="${id}"${o.p!=null?` aria-pressed="${o.p}"`:''}${o.n?' class="next"':''}${busy||o.d?' disabled':''}>${t}</button>`;
 function ui(){
  const [w,n]=amt();let c='',d='';
- if(step<0){c=busy?'赤く着色したのがデンチャープラーク':'';d=busy?'':B('start','はじめる',0,{n:1});$('dock').hidden=busy}else $('dock').hidden=false;
- if(step===0){c=busy?'流水の下でこすると、取れた汚れが残りにくい':w>.93?'赤く着色したのがデンチャープラーク。ブラシでこすって落とす':w>.08?'洗浄剤なしでは落ちにくい。同じ所を繰り返しこする':n>.4?'粘膜面のくぼみと歯の間にまだ残っている':n>.015?'大まかには落ちたが、細かい所に残っている。小さな毛束を使う':spots()>.25?'くぼみに点状に残っている。小さな毛束で何度もこする':'ほぼ落ちたが、数か所に点状に残っている。義歯洗浄剤も使う';d=B('big','大きな毛束',0,{p:tuft==='big'})+B('small','小さな毛束',0,{p:tuft==='small'})+B('auto','自動')+B('go','洗浄剤へ',0,{n:1})}
+ if(step<0){c=busy?'赤紫色に着色しているのがデンチャープラーク':'';d=busy?'':B('start','はじめる',0,{n:1});$('dock').hidden=busy}else $('dock').hidden=false;
+ if(step===0){c=busy?'流水の下でこすると、取れた汚れが残りにくい':w>.93?'赤紫色に着色しているのがデンチャープラーク。ブラシでこすって落とす':w>.08?'洗浄剤なしでは落ちにくい。同じ所を繰り返しこする':n>.4?'粘膜面のくぼみと歯の間にまだ残っている':n>.015?'大まかには落ちたが、細かい所に残っている。小さな毛束を使う':spots()>.25?'くぼみに点状に残っている。小さな毛束で何度もこする':'ほぼ落ちたが、数か所に点状に残っている。義歯洗浄剤も使う';d=B('big','大きな毛束',0,{p:tuft==='big'})+B('small','小さな毛束',0,{p:tuft==='small'})+B('auto','自動')+B('go','洗浄剤へ',0,{n:1})}
  if(step===1){const e=spots();
   c=!kind?'残った汚れには、義歯洗浄剤も使う。使う種類を選ぶ':sweeping?(kind==='foam'?'泡をブラシで全体に広げながらこする':'浸漬で薄くなった汚れを、ブラシでこすって落とす'):busy?(kind==='foam'?'泡タイプの洗浄剤を適量のせる':'錠剤を入れた水に浸漬する。時間は製品の指定に従う'):!rubbed||rem>CLEAN||e>.02||w>.3||n>.015?rubbed?(kind==='foam'&&w>.05&&covered()<.85?'泡がまだ広がっていない所がある':w>.3?'広い面に残っている':'細かい所に残っている。小さな毛束を使う'):(kind==='foam'?'泡をのせただけでは落ちない。ブラシで全体に広げながらこする':'汚れは薄くなるが、完全には落ちない。この後、義歯用ブラシでこする'):'残っていた汚れも落ちた';
   d=kind?B('big','大きな毛束',0,{p:tuft==='big'})+B('small','小さな毛束',0,{p:tuft==='small'})+B('auto','自動')+B('go','すすぎへ',0,{n:1}):B('foam','泡タイプ')+B('soak','浸漬タイプ')+B('back','ブラシへ戻る')}
