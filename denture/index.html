@@ -40,7 +40,7 @@ a{color:inherit}
 <main id="hero">
 <canvas id="c" role="img" aria-label="上顎の全部床義歯の立体模型。デンチャープラークを赤紫色に着色している"></canvas>
 <h1>入れ歯の清掃方法</h1>
-<div id="kit"><h2>今回使うもの</h2><p>義歯の汚れ<br class="n">（デンチャープラーク）を<br>赤紫色に着色した義歯</p><p>義歯用ブラシ</p><p>義歯洗浄剤<br class="n">（泡タイプ）</p><p>義歯洗浄剤<br class="n">（錠剤）</p></div>
+<div id="kit"><h2>今回使うもの</h2><p>義歯の汚れ<br class="n">（デンチャープラーク）を<br>赤紫色に着色した義歯</p><p>義歯用ブラシ</p><p>義歯洗浄剤<br class="n">（泡タイプ）</p><p>義歯洗浄剤<br>浸漬タイプ（錠剤）</p></div>
 <p id="rate" hidden>赤紫色に着色した汚れの残存度<span id="pct" role="img"></span><strong id="done" hidden>よくできました</strong><button id="find" hidden>残っている所を見る</button></p>
 <p id="fast" hidden><b><svg viewBox="0 0 26 16" aria-hidden="true"><path d="M1 1l11 7-11 7zM13 1l11 7-11 7z"/></svg>早送り中</b>実際には、もっと時間を<br>かけてこする必要がある。</p>
 <button id="turn" hidden>裏返す</button>
@@ -58,7 +58,7 @@ footer{max-width:1080px;margin:auto;padding:30px max(5vw,20px) 60px;font-size:14
 #kit br.n{display:none}@media(max-width:520px){#kit br.n{display:inline}}
 @media(max-width:400px){#rate{max-width:44vw;top:52px;font-size:14px}#fast{font-size:12.5px}#fast b{font-size:15px;padding:3px 11px}#kit p{font-size:12px}#dock button{padding:0 9px;font-size:13.5px}}
 @media(max-width:340px){#kit p{font-size:10.8px}#fast{font-size:11px;right:12px}#rate #pct{grid-template-columns:repeat(5,22px)}}
-.embed{overflow:hidden}.embed #text,.embed footer,.embed #hero h1{display:none}.embed #rate{top:12px}.embed #kit h2{top:14px}@media(max-aspect-ratio:19/20){.embed #dock:has(#start){bottom:12px}.embed #dock:has(#start) #start{font-size:19px;padding:0 40px}.embed #kit h2{top:20px}}@media(max-width:520px) and (max-height:450px){.embed #rate{top:9px;max-width:none;font-size:13px}.embed #rate #pct{grid-template-columns:repeat(10,17px);gap:0 3px;margin-top:4px}.embed #turn{top:auto;bottom:116px;right:4px;font-size:15px}.embed #find{margin-top:0;padding:2px 0;min-height:34px;font-size:13px}.embed #fast{top:50px}.embed #rate #done{font-size:17px;margin-top:3px}.embed #cap{bottom:76px;padding:0 4px;font-size:14px;line-height:1.6}.embed #cap span{display:inline-block}.embed #cap.on{bottom:22px;padding:8px;font-size:13px;white-space:normal;width:max-content;max-width:calc(100% - 12px);box-sizing:border-box}.embed #dock{bottom:10px}}.embed #hero{height:100vh;height:100svh;min-height:0}
+.embed{overflow:hidden}.embed #text,.embed footer,.embed #hero h1{display:none}.embed #rate{top:12px}.embed #kit h2{top:14px}@media(max-aspect-ratio:19/20){.embed #dock:has(#start){bottom:12px}.embed #dock:has(#start) #start{font-size:19px;padding:0 40px}.embed #kit h2{top:20px}}@media(max-width:520px) and (max-height:450px){.embed #rate{top:9px;max-width:none;font-size:13px}.embed #rate #pct{grid-template-columns:repeat(10,17px);gap:0 3px;margin-top:4px}.embed #turn{top:auto;bottom:116px;right:4px;font-size:15px}.embed #find{margin-top:0;padding:2px 0;min-height:34px;font-size:13px}.embed #fast{top:50px}.embed #rate #done{font-size:17px;margin-top:3px}.embed #cap{bottom:76px;padding:0 4px;font-size:14px;line-height:1.6}.embed #cap span{display:inline-block;white-space:nowrap}.embed #cap.on{bottom:22px;padding:8px;font-size:13px;white-space:normal;width:max-content;max-width:calc(100% - 12px);box-sizing:border-box}.embed #dock{bottom:10px}.embed #dock:has(#soak) button{padding:0 7px;font-size:13px}}.embed #hero{height:100vh;height:100svh;min-height:0}
 </style>
 <script>if(/[?&]embed\b/.test(location.search))document.documentElement.classList.add('embed')</script>
 <article id="text">
@@ -234,7 +234,7 @@ function ui(){
  if(step===0){c=busy?'流水の下でこすると、取れた汚れが残りにくい':w>.93?'赤紫色に着色しているのがデンチャープラーク。ブラシでこすって落とす':w>.08?'洗浄剤なしでは落ちにくい。同じ所を繰り返しこする':n>.4?'粘膜面のくぼみと歯の間にまだ残っている':n>.015?'大まかには落ちたが、細かい所に残っている。小さな毛束を使う':spots()>.25?'くぼみに点状に残っている。小さな毛束で何度もこする':'ほぼ落ちたが、数か所に点状に残っている。義歯洗浄剤も使う';d=B('big','大きな毛束',0,{p:tuft==='big'})+B('small','小さな毛束',0,{p:tuft==='small'})+B('auto','自動')+B('go','洗浄剤へ',0,{n:1})}
  if(step===1){const e=spots();
   c=!kind?'残った汚れには、義歯洗浄剤も使う。使う種類を選ぶ':sweeping?(kind==='foam'?'泡をブラシで全体に広げながらこする':'浸漬で薄くなった汚れを、ブラシでこすって落とす'):busy?(kind==='foam'?'泡タイプ義歯洗浄剤を適量のせる':'錠剤を入れた水に浸漬する。時間は製品の指定に従う'):!rubbed||rem>CLEAN||e>.02||w>.3||n>.015?rubbed?(kind==='foam'&&w>.05&&covered()<.85?'泡がまだ広がっていない所がある':w>.3?'広い面に残っている':'細かい所に残っている。小さな毛束を使う'):(kind==='foam'?'泡をのせただけでは落ちない。ブラシで全体に広げながらこする':'汚れは薄くなるが、完全には落ちない。この後、義歯用ブラシでこする'):'残っていた汚れも落ちた';
-  d=kind?B('big','大きな毛束',0,{p:tuft==='big'})+B('small','小さな毛束',0,{p:tuft==='small'})+B('auto','自動')+B('go','すすぎへ',0,{n:1}):B('foam','泡タイプ')+B('soak','浸漬タイプ')+B('back','ブラシへ戻る')}
+  d=kind?B('big','大きな毛束',0,{p:tuft==='big'})+B('small','小さな毛束',0,{p:tuft==='small'})+B('auto','自動')+B('go','すすぎへ',0,{n:1}):B('foam','泡タイプ')+B('soak','浸漬タイプ（錠剤）')+B('back','ブラシへ戻る')}
  if(step===2){const f=toRinse();c=busy||f>.1?'こすり洗いの後、流水でよくすすぐ':w>.3||n>.3||spots()>.3?'ブラシでこすり残した汚れが、そのまま残る':rem>CLEAN?(kind==='foam'?'細かい所に少し残っている。義歯用ブラシを使うと落ちる':'細かい所に少し残っている。義歯用ブラシを使うと落ちる'):'すすいだ後は乾燥させず、水を入れた容器で保管する';d=B('auto','すすぐ',0,{n:f>.1,d:f<=.02})+(rem>CLEAN&&f<=.02?B('redo','もう一度こする'):'')+B('again','はじめから',0,{n:f<=.1})}
  if(!busy&&step<2&&marks.some(m=>!m.done))c=step?'丸印の所に残っている。小さな毛束でこする':'丸印の所に残っている。小さな毛束でこすり、義歯洗浄剤も使う';
  $('fast').hidden=!(busy&&sweeping&&step<2);
@@ -324,7 +324,7 @@ const kit=[...document.querySelectorAll('#kit p')];
 const range=n=>{const c=sun.shadow.camera;c.left=c.bottom=-n;c.right=c.top=n;c.updateProjectionMatrix()};
 function arrange(){const tall=cam.aspect<.7,f=-34,put=(x,z)=>{const a=.2;bottle.rotation.y=a;bottle.position.set(x-44*Math.cos(a),f+60,z+44*Math.sin(a))};
  if(tall){LD.set(0,f+15,89);put(-26,-104);brush.position.set(-44,f+7,8);tabs[0].position.set(24,f+2.4,-104);tabs[1].position.set(44,f+2.4,-94)}
- else{const c=cam.aspect<.95?1:0;LD.set(-58,f+15,c?-46:4);put(18+c*8,-42-c*30);brush.position.set(0,f+7,46+c*62);tabs[0].position.set(60+c*8,f+2.4,-46-c*30);tabs[1].position.set(82+c*8,f+2.4,-36-c*30)}
+ else{const c=cam.aspect<.95?1:0;LD.set(-58,f+15,c?-46:4);put(18+c*8,-42-c*30);brush.position.set(0,f+7,46+c*62);tabs[0].position.set(60+c*26,f+2.4,-46-c*30);tabs[1].position.set(82+c*26,f+2.4,-36-c*30)}
  brush.quaternion.setFromAxisAngle(V(1,0,0),-Math.PI/2);head.rotation.set(0,0,0);head.position.set(0,0,0);bottle.visible=brush.visible=true;blob.visible=false;pump.position.y=0;den.position.copy(LD);
  const d=tall?(cam.aspect>.55?(document.documentElement.classList.contains('embed')?190:172):152)/(2*Math.tan(14*Math.PI/180)*cam.aspect):Math.max(300,(cam.aspect<.95?256:226)/(2*Math.tan(14*Math.PI/180)*cam.aspect));const em=document.documentElement.classList.contains('embed');CW.t.set(tall?0:cam.aspect<.95?18:9,f+14,(tall?18:4)+(em?(tall?(cam.aspect>.55?17:12):cam.aspect<.95?24:-5):0));CW.p.set(CW.t.x,CW.t.y+d*.60,CW.t.z+d*.80);
  CC.t.copy(LD).add(V(0,1,3));const c=Math.max(82,70/Math.min(1,cam.aspect));CC.p.copy(CC.t).add(V(0,c*.74,c*.67))}
