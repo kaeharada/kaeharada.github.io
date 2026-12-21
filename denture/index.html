@@ -196,7 +196,7 @@ const spread=(p,rad,wear,mm,n)=>{ // mm：動かした距離。その分だけ�
  // かたまりは崩れて、一部はブラシに付き、残りは周りの床に広がる
  for(const d of mounds)if(d.v>0&&d.m.position.distanceTo(p)<rad*.8+d.size*Math.cbrt(d.v)*.7){const all=V0*d.size**3;
   if(!d.near){d.near=[];d.wa=0;for(let i=0;i<nv;i++){if(d.up?nor[i*3+1]<.15:nor[i*3+1]>-.15)continue;const q=Math.hypot(pos[i*3]-d.m.position.x,pos[i*3+2]-d.m.position.z)/(d.size*1.45);if(q<1){const g=(1-q*q);d.near.push([i,g]);d.wa+=g*area[i]}}}
-  let t=Math.min(d.v,mm*.014);if(d.v-t<.10)t=d.v;d.v-=t;let vol=t*all;const a=Math.max(0,Math.min(vol*.5,cap-load));load+=a;vol-=a;for(const [i,g] of d.near)fm[i]=Math.min(1.5,fm[i]+g*vol/d.wa)}
+  let t=Math.min(d.v,mm*(tuft==='big'?.014:.002));if(d.v-t<.10)t=d.v;d.v-=t;let vol=t*all;const a=Math.max(0,Math.min(vol*.5,cap-load));load+=a;vol-=a;for(const [i,g] of d.near)fm[i]=Math.min(1.5,fm[i]+g*vol/d.wa)}
  let need=0;const r2=rad*rad,hit=[];for(let i=0;i<nv;i++){const x=pos[i*3]-p.x,y=pos[i*3+1]-p.y,z=pos[i*3+2]-p.z,q=x*x+y*y+z*z;if(q>r2||nor[i*3]*n.x+nor[i*3+1]*n.y+nor[i*3+2]*n.z<.35)continue; // ブラシの当たっている面だけ
   if(fm[i]>.05)worked[i]=Math.min(1,worked[i]+wear*(1-q/r2));const T=full(i);
   if(fm[i]>T){const e=(fm[i]-T)*Math.min(.3,mm*.02);fm[i]-=e;if(load<cap)load+=e*area[i]*.8*(1-worked[i])**2}else{hit.push(i);need+=(T-fm[i])*area[i]}}
@@ -225,7 +225,7 @@ const ring=u=>{const a=(-1+2*u)*Math.PI*.80,q=Math.abs(a);return new THREE.Vecto
 const RP=Array.from({length:81},(_,i)=>ring(i/80));addMound(0,-5,true,15.6); // 粘膜面に1プッシュだけ
 // 状態
 var step=-1,tuft='big',kind=null,busy=false,yaw=-.28,pitch=.12,ty=yaw,tp=pitch,job=null,need=true;
-const brushing=()=>step===0||(step===1&&!!kind&&!busy)||(step===1&&sweeping);var sweeping=false,rubbed=false,flow=0,again=false; // flow：浸漬後にすすいだ量
+const brushing=()=>step===0||(step===1&&!!kind&&!busy)||(step===1&&sweeping);var sweeping=false,spreading=false,rubbed=false,flow=0,again=false; // flow：浸漬後にすすいだ量
 const amt=()=>{let a=0,an=0,b=0,bn=0;for(let i=0;i<nv;i+=5){const t=thick[i]/255;if(t<.2)continue;if(nar[i]>110){b+=wide[i];bn+=t}else{a+=wide[i];an+=t}}return[a/an,b/bn]};
 const spots=()=>{let a=0,b=0;for(let i=0;i<nv;i+=5){a+=dp[i];b+=deep[i]/255}return a/b};
 const B=(id,t,f,o={})=>`<button id="${id}"${o.p!=null?` aria-pressed="${o.p}"`:''}${o.n?' class="next"':''}${busy||o.d?' disabled':''}>${t}</button>`;
@@ -235,7 +235,7 @@ function ui(){
  if(step<0){c=busy?'赤紫色に着色しているのがデンチャープラーク':'';d=busy?'':B('start','はじめる',0,{n:1});$('dock').hidden=busy}else $('dock').hidden=false;
  if(step===0){c=busy?'流水の下でこすると、取れた汚れが残りにくい':w>.93?'赤紫色に着色しているのがデンチャープラーク。ブラシでこすって落とす':w>.08?'洗浄剤なしでは落ちにくい。同じ所を繰り返しこする':n>.4?'粘膜面のくぼみと歯の間にまだ残っている':n>.015?'大まかには落ちたが、細かい所に残っている。小さな毛束を使う':spots()>.25?'くぼみに点状に残っている。小さな毛束で何度もこする':'ほぼ落ちたが、数か所に点状に残っている。義歯洗浄剤も使う';d=B('big','大きな毛束',0,{p:tuft==='big'})+B('small','小さな毛束',0,{p:tuft==='small'})+B('auto','自動')+B('go','洗浄剤へ',0,{n:1})}
  if(step===1){const e=spots();
-  c=!kind?'残った汚れには、義歯洗浄剤も使う。使う種類を選ぶ':sweeping?(kind==='foam'?'泡をブラシで全体に広げながらこする':'浸漬で薄くなった汚れを、ブラシでこすって落とす'):busy?(kind==='foam'?'泡タイプ義歯洗浄剤を適量のせる':'錠剤を入れた水に浸漬する。時間は製品の指定に従う'):!rubbed||rem>CLEAN||e>.02||w>.3||n>.015?rubbed?(kind==='foam'&&w>.05&&covered()<.85?'泡がまだ広がっていない所がある':w>.3?'広い面に残っている':'細かい所に残っている。小さな毛束を使う'):(kind==='foam'?'泡をのせただけでは落ちない。ブラシで全体に広げながらこする':'汚れは薄くなるが、完全には落ちない。この後、義歯用ブラシでこする'):'残っていた汚れも落ちた';
+  c=!kind?'残った汚れには、義歯洗浄剤も使う。使う種類を選ぶ':sweeping?(kind==='foam'?spreading?'先に大きな毛束で、泡を全体に広げる':'泡をブラシで全体に広げながらこする':'浸漬で薄くなった汚れを、ブラシでこすって落とす'):busy?(kind==='foam'?'泡タイプ義歯洗浄剤を適量のせる':'錠剤を入れた水に浸漬する。時間は製品の指定に従う'):!rubbed||rem>CLEAN||e>.02||w>.3||n>.015?rubbed?(kind==='foam'&&(w>.05||tuft==='small')&&covered()<.85?tuft==='small'?'先に大きな毛束で、泡を全体に広げる':'泡がまだ広がっていない所がある':w>.3?'広い面に残っている':'細かい所に残っている。小さな毛束を使う'):(kind==='foam'?'泡をのせただけでは落ちない。ブラシで全体に広げながらこする':'汚れは薄くなるが、完全には落ちない。この後、義歯用ブラシでこする'):'残っていた汚れも落ちた';
   d=kind?B('big','大きな毛束',0,{p:tuft==='big'})+B('small','小さな毛束',0,{p:tuft==='small'})+B('auto','自動')+B('go','すすぎへ',0,{n:1}):B('foam','泡タイプ')+B('soak','浸漬タイプ（錠剤）')+B('back','ブラシへ戻る')}
  if(step===2){const f=toRinse();c=busy||f>.1?'こすり洗いの後、流水でよくすすぐ':w>.3||n>.3||spots()>.3?'ブラシでこすり残した汚れが、そのまま残る':rem>CLEAN?(kind==='foam'?'細かい所に少し残っている。義歯用ブラシを使うと落ちる':'細かい所に少し残っている。義歯用ブラシを使うと落ちる'):'すすいだ後は乾燥させず、水を入れた容器で保管する';d=B('auto','すすぐ',0,{n:f>.1,d:f<=.02})+(rem>CLEAN&&f<=.02?B('redo','もう一度こする'):'')+B('again','はじめから',0,{n:f<=.1})}
  if(!busy&&step<2&&marks.some(m=>!m.done))c=step?'丸印の所に残っている。小さな毛束でこする':'丸印の所に残っている。小さな毛束でこすり、義歯洗浄剤も使う';
@@ -287,13 +287,13 @@ $('turn').onclick=()=>{tp=Math.cos(tp)>0?Math.PI*.93:.12;need=true};
 // 自動の経路
 const route=side=>{const c=[];for(let i=0;i<nv;i+=37)if((side>0?nor[i*3+1]>.15:nor[i*3+1]<.15)&&(thick[i]>50||deep[i]>90||step===2||(step===1&&kind==='foam'&&tuft==='big'))&&(tuft==='big'||step===2||nar[i]>70))c.push(i);
  const key=i=>{const a=Math.atan2(pos[i*3],pos[i*3+2]+12);return Math.round(a/.22)*100+(Math.round(a/.22)%2?1:-1)*Math.hypot(pos[i*3],pos[i*3+2]+12)};return c.sort((a,b)=>key(a)-key(b))};
-function auto(){sweeping=rubbed=true;let A=route(1),Z=route(-1);const slow=step===0?.6:1,rep=a=>step===0?[...a,...a.slice().reverse(),...a,...a.slice().reverse(),...a]:[...a,...a.slice().reverse(),...a];if(step<2){A=rep(A);Z=rep(Z)}let at=0,half=0;const wait=[];tp=.12;const all=A.length+Z.length;let sm=null;
+function auto(){const first=step===1&&kind==='foam'&&tuft==='small'&&covered()<.85;if(first){tuft='big';spreading=true}sweeping=rubbed=true;let A=route(1),Z=route(-1);const slow=step===0?.6:1,rep=a=>step===0?[...a,...a.slice().reverse(),...a,...a.slice().reverse(),...a]:[...a,...a.slice().reverse(),...a];if(step<2){A=rep(A);Z=rep(Z)}let at=0,half=0;const wait=[];tp=.12;const all=A.length+Z.length;let sm=null;
  run(step===0?25000:step===1?15000:7600,k=>{const to=Math.min(all,Math.floor(k*all*1.02));if(to>A.length&&!half){half=1;tp=Math.PI*.93;sm=null}
   let last=null;for(;at<to;at++){const i=at<A.length?A[at]:Z[at-A.length],p=tmp.set(pos[i*3],pos[i*3+1],pos[i*3+2]).clone(),n=new THREE.Vector3(nor[i*3],nor[i*3+1],nor[i*3+2]);
    // まとめて落とす
    if(step<2)wait.push({p,n,g:0});if(step===2){for(let j=0;j<nv;j++)if(fm[j]){const x=pos[j*3]-p.x,y=pos[j*3+1]-p.y,z=pos[j*3+2]-p.z;if(x*x+y*y+z*z<150)fm[j]=Math.max(0,fm[j]-.12)}for(const d of mounds)if(d.v&&d.m.position.distanceTo(p)<12+d.size*.6)d.v=Math.max(0,d.v-.15)}if(step===1&&kind==='foam'&&at%4===0)for(let q=0;q<2;q++)spread(p,tuft==='big'?12:6,half?.011:.024,1.3,n);last={p,n:stand(n)}}
   if(last){sm=sm||{p:last.p.clone(),n:last.n.clone()};sm.p.lerp(last.p,.3);sm.n.lerp(last.n,.2).normalize();bt={p:sm.p,n:sm.n};wob+=3;if(step===1&&kind==='foam'&&tuft==='small')for(let i=0;i<nv;i++)if(fm[i]>0){worked[i]+=Math.max(0,.88-worked[i])*.03;fm[i]=Math.min(fm[i],.9*(.07+.93*(1-worked[i])**1.3))} /* 時間とともに泡も消えていく */ if(step<2){const r=tuft==='big'?9:4.6;for(let q=0;q<wait.length;){const w=wait[q];if(w.p.distanceTo(sm.p)>r+2&&w.g++<9){q++;continue}wait.splice(q,1);for(let j=0;j<nv;j++){if(!wide[j]&&!dp[j])continue;const x=pos[j*3]-w.p.x,y=pos[j*3+1]-w.p.y,z=pos[j*3+2]-w.p.z;if(x*x+y*y+z*z<r*r&&nor[j*3]*w.n.x+nor[j*3+1]*w.n.y+nor[j*3+2]*w.n.z>-.05){wide[j]=Math.max(low(j),wide[j]-slow*(tuft==='big'?.019:.08));dp[j]=Math.max(lowd(j),dp[j]-slow*(tuft==='big'?.015:.065))}}}sync()}if(step===2||kind==='foam')setFoam()}
- },()=>{if(step<2){if(step===1&&kind==='foam'){if(tuft==='big'){for(let i=0;i<nv;i++){worked[i]=Math.max(worked[i],.8);fm[i]=Math.min(fm[i],.9*(.07+.93*(1-worked[i])**1.3))}for(const d of mounds)d.v=0}setFoam()}for(let i=0;i<nv;i++){if(tuft==='big'||nar[i]>70)wide[i]=low(i);dp[i]=lowd(i)}sync()}sweeping=false;if(step===2){flow=999;clearFoam()}bt=null;tp=.12})}
+ },()=>{if(step<2){if(step===1&&kind==='foam'){if(tuft==='big'){for(let i=0;i<nv;i++){worked[i]=Math.max(worked[i],.8);fm[i]=Math.min(fm[i],.9*(.07+.93*(1-worked[i])**1.3))}for(const d of mounds)d.v=0}setFoam()}for(let i=0;i<nv;i++){if(tuft==='big'||nar[i]>70)wide[i]=low(i);dp[i]=lowd(i)}sync()}sweeping=false;if(step===2){flow=999;clearFoam()}bt=null;tp=.12;if(first){spreading=false;tuft='small';auto()}})}
 $('find').onclick=()=>{if(busy)return;bt=null;tuft='small';showLeft();ui()};
 $('dock').onclick=e=>{const b=e.target.closest('button');if(!b||busy)return;const id=b.id;bt=null;
  if(id==='start')return intro();
