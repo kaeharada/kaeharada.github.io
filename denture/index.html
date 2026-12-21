@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>入れ歯清掃</title>
+<title>入れ歯の清掃方法</title>
 <meta name="description" content="上顎の総義歯の3Dモデルで、入れ歯の清掃を試せるページ。赤紫色に着色したデンチャープラークを義歯用ブラシでこすり、義歯洗浄剤を使い、すすぐ。回転させて粘膜面と歯の面の両方を見られる。Denture cleaning, 3D complete denture simulator.">
 <style>
 :root{color-scheme:light;--ink:#1d2b2c;--sub:#4c5f60;--stain:#b0145a;--paper:#fff}
@@ -39,7 +39,7 @@ a{color:inherit}
 </style>
 <main id="hero">
 <canvas id="c" role="img" aria-label="上顎の総義歯の立体模型。デンチャープラークを赤紫色に着色している"></canvas>
-<h1>入れ歯清掃</h1>
+<h1>入れ歯の清掃方法</h1>
 <div id="kit"><h2>今回使うもの</h2><p>義歯の汚れ<br class="n">（デンチャープラーク）を<br>赤紫色に着色した義歯</p><p>義歯用ブラシ</p><p>義歯洗浄剤<br class="n">（泡タイプ）</p><p>義歯洗浄剤<br class="n">（錠剤）</p></div>
 <p id="rate" hidden>赤紫色に着色した汚れの残存度<span id="pct" role="img"></span><strong id="done" hidden>よくできました</strong><button id="find" hidden>残っている所を見る</button></p>
 <p id="fast" hidden><b><svg viewBox="0 0 26 16" aria-hidden="true"><path d="M1 1l11 7-11 7zM13 1l11 7-11 7z"/></svg>早送り中</b>実際には、もっと時間を<br>かけてこする必要がある。</p>
@@ -58,7 +58,7 @@ footer{max-width:1080px;margin:auto;padding:30px max(5vw,20px) 60px;font-size:14
 #kit br.n{display:none}@media(max-width:520px){#kit br.n{display:inline}}
 @media(max-width:400px){#rate{max-width:44vw;top:52px;font-size:14px}#fast{font-size:12.5px}#fast b{font-size:15px;padding:3px 11px}#kit p{font-size:12px}#dock button{padding:0 9px;font-size:13.5px}}
 @media(max-width:340px){#kit p{font-size:10.8px}#fast{font-size:11px;right:12px}#rate #pct{grid-template-columns:repeat(5,22px)}}
-.embed{overflow:hidden}.embed #text,.embed footer,.embed #hero h1{display:none}.embed #hero{height:100vh;height:100svh;min-height:0}
+.embed{overflow:hidden}.embed #text,.embed footer,.embed #hero h1{display:none}.embed #rate{top:12px}.embed #kit h2{top:14px}@media(max-aspect-ratio:19/20){.embed #dock:has(#start){left:auto;right:12px;bottom:auto;top:10px;transform:none}.embed #kit h2{top:20px}}.embed #hero{height:100vh;height:100svh;min-height:0}
 </style>
 <script>if(/[?&]embed\b/.test(location.search))document.documentElement.classList.add('embed')</script>
 <article id="text">
@@ -323,11 +323,11 @@ const V=(x,y,z)=>new THREE.Vector3(x,y,z),CN={p:V(),t:V()},CW={p:V(),t:V()},CC={
 let lineup=true;const look=(a,b,k)=>{cam.position.lerpVectors(a.p,b.p,k);cam.lookAt(tmp.lerpVectors(a.t,b.t,k));need=true};
 const kit=[...document.querySelectorAll('#kit p')];
 const range=n=>{const c=sun.shadow.camera;c.left=c.bottom=-n;c.right=c.top=n;c.updateProjectionMatrix()};
-function arrange(){const tall=cam.aspect<.6,f=-34,put=(x,z)=>{const a=.2;bottle.rotation.y=a;bottle.position.set(x-44*Math.cos(a),f+60,z+44*Math.sin(a))};
+function arrange(){const tall=cam.aspect<.7,f=-34,put=(x,z)=>{const a=.2;bottle.rotation.y=a;bottle.position.set(x-44*Math.cos(a),f+60,z+44*Math.sin(a))};
  if(tall){LD.set(0,f+15,92);put(-26,-98);brush.position.set(-44,f+7,8);tabs[0].position.set(24,f+2.4,-98);tabs[1].position.set(44,f+2.4,-88)}
  else{const c=cam.aspect<.95?1:0;LD.set(-58,f+15,c?-46:4);put(18+c*8,-42-c*30);brush.position.set(0,f+7,46+c*62);tabs[0].position.set(60+c*8,f+2.4,-46-c*30);tabs[1].position.set(82+c*8,f+2.4,-36-c*30)}
  brush.quaternion.setFromAxisAngle(V(1,0,0),-Math.PI/2);head.rotation.set(0,0,0);head.position.set(0,0,0);bottle.visible=brush.visible=true;blob.visible=false;pump.position.y=0;den.position.copy(LD);
- const d=tall?152/(2*Math.tan(14*Math.PI/180)*cam.aspect):Math.max(300,226/(2*Math.tan(14*Math.PI/180)*cam.aspect));CW.t.set(tall?0:9,f+14,tall?18:4);CW.p.set(CW.t.x,CW.t.y+d*.60,CW.t.z+d*.80);
+ const d=tall?(cam.aspect>.55?172:152)/(2*Math.tan(14*Math.PI/180)*cam.aspect):Math.max(300,(cam.aspect<.95?256:226)/(2*Math.tan(14*Math.PI/180)*cam.aspect));const em=document.documentElement.classList.contains('embed');CW.t.set(tall?0:cam.aspect<.95?18:9,f+14,(tall?18:4)+(em?(tall?(cam.aspect>.55?0:12):cam.aspect<.95?24:-5):0));CW.p.set(CW.t.x,CW.t.y+d*.60,CW.t.z+d*.80);
  CC.t.copy(LD).add(V(0,1,3));const c=Math.max(82,70/Math.min(1,cam.aspect));CC.p.copy(CC.t).add(V(0,c*.74,c*.67))}
 // 文字は、それぞれの物の真下、中央に置く
 const shown=o=>{const b=[1e9,-1e9,-1e9];o.updateWorldMatrix(true,true);o.traverse(m=>{if(!m.isMesh||m.isInstancedMesh||!m.visible||m===blob||m===foam||mounds.some(d=>d.m===m))return;const g=m.geometry.attributes.position,s=Math.max(1,Math.floor(g.count/1500));for(let i=0;i<g.count;i+=s){const q=tmp.fromBufferAttribute(g,i).applyMatrix4(m.matrixWorld).project(cam);b[0]=Math.min(b[0],q.x);b[1]=Math.max(b[1],q.x);b[2]=Math.max(b[2],-q.y)}});return b};
