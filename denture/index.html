@@ -101,7 +101,7 @@ let rem=100;const CLEAN=0,TINY=.6; // 洗浄剤を使ってこすった後、残
 const rate=()=>{let s=0;for(let i=0;i<nv;i++)if(wide[i]||dp[i]){const q=area[i]*Math.max(st(.16,.62,wide[i]),st(.25,.6,dp[i]));s+=q}if(!base)base=s;const c=(1-uF.value*.28)*100/base,v=s*c,e=$('pct');if(!e.firstChild)e.innerHTML=GERM.repeat(10);
  // 10個のうち残っている分を塗る。途中の1個は色を薄くし、少しでも残っていれば最初の1個は空欄にしない
  let k='';const f=[];for(let g=0;g<10;g++){let a=Math.min(1,Math.max(0,v/10-g));a=a<.12?0:a>.9?1:Math.max(.3,a);if(!g&&v>CLEAN)a=Math.max(.3,a);a=Math.round(a*20)/20;f.push(a);k+=a+','}
- if(e.dataset.v!==k){e.dataset.v=k;e.dataset.p=v.toFixed(1);f.forEach((a,g)=>{const q=e.children[g];q.classList.toggle('e',!a);q.querySelector('.b').style.fillOpacity=a});e.setAttribute('aria-label',`残存度 10段階のうち${f.filter(a=>a).length}`)}rem=v;$('done').hidden=v>CLEAN||!(step>0)||busy;return v};
+ if(e.dataset.v!==k){e.dataset.v=k;e.dataset.p=v.toFixed(1);f.forEach((a,g)=>{const q=e.children[g];q.classList.toggle('e',!a);q.querySelector('.b').style.fillOpacity=a});e.setAttribute('aria-label',`残存度 10段階のうち${f.filter(a=>a).length}`)}rem=v;if(v>CLEAN||step!==2)$('done').hidden=true;return v};
 // 大きな毛束では、くぼみも大まかには落ちるが、細かい所に少し残る
 const fine=new Float32Array(nv),rest=new Float32Array(nv);{const T=Float32Array.from({length:4096},()=>Math.random()),H=(x,y,z)=>T[(x*73+y*179+z*283)&4095],e=t=>t*t*(3-2*t),N=(x,y,z)=>{const a=Math.floor(x),b=Math.floor(y),c=Math.floor(z),u=e(x-a),v=e(y-b),w=e(z-c),L=(p,q,t)=>p+(q-p)*t;return L(L(L(H(a,b,c),H(a+1,b,c),u),L(H(a,b+1,c),H(a+1,b+1,c),u),v),L(L(H(a,b,c+1),H(a+1,b,c+1),u),L(H(a,b+1,c+1),H(a+1,b+1,c+1),u),v),w)};
 for(let i=0;i<nv;i++){const a=pos[i*3],b=pos[i*3+1],c=pos[i*3+2],x=.8*a+.48*b+.36*c+90,y=-.6*a+.64*b+.48*c+90,z=-.6*b+.8*c+90,q=.6*N(x/1.25,y/1.25,z/1.25)+.4*N(z/.7,x/.7,y/.7),k=Math.min(1,Math.max(0,(nar[i]-150)/90));fine[i]=k*e(Math.min(1,Math.max(0,(q-.665)/.07)))}
@@ -220,10 +220,11 @@ const ring=u=>{const a=(-1+2*u)*Math.PI*.80,q=Math.abs(a);return new THREE.Vecto
 const RP=Array.from({length:81},(_,i)=>ring(i/80));addMound(0,-5,true,14.9);addMound(0,-4,false,14.4); // 1プッシュで約半分。表と裏に1つずつ
 // 状態
 var step=-1,tuft='big',kind=null,busy=false,yaw=-.28,pitch=.12,ty=yaw,tp=pitch,job=null,need=true;
-const brushing=()=>step===0||(step===1&&!!kind&&!busy)||(step===1&&sweeping);var sweeping=false,rubbed=false,flow=0; // flow：浸漬後にすすいだ量
+const brushing=()=>step===0||(step===1&&!!kind&&!busy)||(step===1&&sweeping);var sweeping=false,rubbed=false,flow=0,again=false; // flow：浸漬後にすすいだ量
 const amt=()=>{let a=0,an=0,b=0,bn=0;for(let i=0;i<nv;i+=5){const t=thick[i]/255;if(t<.2)continue;if(nar[i]>110){b+=wide[i];bn+=t}else{a+=wide[i];an+=t}}return[a/an,b/bn]};
 const spots=()=>{let a=0,b=0;for(let i=0;i<nv;i+=5){a+=dp[i];b+=deep[i]/255}return a/b};
 const B=(id,t,f,o={})=>`<button id="${id}"${o.p!=null?` aria-pressed="${o.p}"`:''}${o.n?' class="next"':''}${busy||o.d?' disabled':''}>${t}</button>`;
+const toRinse=()=>kind==='soak'||again?Math.max(0,1-flow/160):foamLeft(); // すすぎ残し。もう一度こすった後も、すすぎ直す
 function ui(){
  const [w,n]=amt();let c='',d='';
  if(step<0){c=busy?'赤紫色に着色しているのがデンチャープラーク':'';d=busy?'':B('start','はじめる',0,{n:1});$('dock').hidden=busy}else $('dock').hidden=false;
@@ -231,10 +232,10 @@ function ui(){
  if(step===1){const e=spots();
   c=!kind?'残った汚れには、義歯洗浄剤も使う。使う種類を選ぶ':sweeping?(kind==='foam'?'泡をブラシで全体に広げながらこする':'浸漬で薄くなった汚れを、ブラシでこすって落とす'):busy?(kind==='foam'?'泡タイプの洗浄剤を適量のせる':'錠剤を入れた水に浸漬する。時間は製品の指定に従う'):!rubbed||rem>CLEAN||e>.02||w>.3||n>.015?rubbed?(kind==='foam'&&w>.05&&covered()<.85?'泡がまだ広がっていない所がある':w>.3?'広い面に残っている':'細かい所に残っている。小さな毛束を使う'):(kind==='foam'?'泡をのせただけでは落ちない。ブラシで全体に広げながらこする':'汚れは薄くなるが、完全には落ちない。この後、義歯用ブラシでこする'):'残っていた汚れも落ちた';
   d=kind?B('big','大きな毛束',0,{p:tuft==='big'})+B('small','小さな毛束',0,{p:tuft==='small'})+B('auto','自動')+B('go','すすぎへ',0,{n:1}):B('foam','泡タイプ')+B('soak','浸漬タイプ')+B('back','ブラシへ戻る')}
- if(step===2){const f=kind==='soak'?Math.max(0,1-flow/160):foamLeft();c=busy||f>.1?'こすり洗いの後、流水でよくすすぐ':w>.3||n>.3||spots()>.3?'ブラシでこすり残した汚れが、そのまま残る':rem>CLEAN?(kind==='foam'?'細かい所に少し残っている。義歯用ブラシを使うと落ちる':'細かい所に少し残っている。義歯用ブラシを使うと落ちる'):'すすいだ後は乾燥させず、水を入れた容器で保管する';d=B('auto','すすぐ',0,{n:f>.1,d:f<=.02})+(rem>CLEAN&&f<=.02?B('redo','もう一度こする'):'')+B('again','はじめから',0,{n:f<=.1})}
+ if(step===2){const f=toRinse();c=busy||f>.1?'こすり洗いの後、流水でよくすすぐ':w>.3||n>.3||spots()>.3?'ブラシでこすり残した汚れが、そのまま残る':rem>CLEAN?(kind==='foam'?'細かい所に少し残っている。義歯用ブラシを使うと落ちる':'細かい所に少し残っている。義歯用ブラシを使うと落ちる'):'すすいだ後は乾燥させず、水を入れた容器で保管する';d=B('auto','すすぐ',0,{n:f>.1,d:f<=.02})+(rem>CLEAN&&f<=.02?B('redo','もう一度こする'):'')+B('again','はじめから',0,{n:f<=.1})}
  if(!busy&&step<2&&marks.some(m=>!m.done))c=step?'丸印の所に残っている。小さな毛束でこする':'丸印の所に残っている。小さな毛束でこすり、義歯洗浄剤も使う';
  $('fast').hidden=!(busy&&sweeping&&step<2);
- $('done').hidden=rem>CLEAN||!(step>0)||busy; // 自動で動いている間は出さない
+ $('done').hidden=rem>CLEAN||step!==2||busy||toRinse()>.1; // すすぎ終わり、汚れも残っていないときだけ出す
  $('find').hidden=busy||step<0||step>1||(step===1&&!rubbed)||!(rem>CLEAN&&rem<10);
  if(c&&!c.endsWith('。'))c+='。';
  if($('cap').textContent!==c)$('cap').textContent=c;if($('dock').dataset.h!==d){$('dock').innerHTML=d;$('dock').dataset.h=d}need=true}
@@ -294,11 +295,11 @@ $('dock').onclick=e=>{const b=e.target.closest('button');if(!b||busy)return;cons
  if(id==='big'||id==='small'){tuft=id;return ui()}
  unmark();
  if(id==='auto')return auto();
- if(id==='redo'){step=1;tuft='small';rubbed=true;worked.fill(.5);showLeft();return ui()}
+ if(id==='redo'){step=1;flow=0;again=true;tuft='small';rubbed=true;worked.fill(.5);showLeft();return ui()}
  if(id==='back')step=0;
  if(id==='go'){step++;if(step===1)kind=null;if(step===2){glass.visible=false}}
- if(id==='again'){step=0;tuft='big';kind=null;uF.value=0;clearFoam();reset()}
- if(id==='foam'||id==='soak'){kind=id;rubbed=false;flow=0;clearFoam();const w0=wide.slice(),d0=dp.slice(),lp=(a,b,k)=>a+(b-a)*k,cl=x=>Math.min(1,Math.max(0,x));
+ if(id==='again'){step=0;again=false;tuft='big';kind=null;uF.value=0;clearFoam();reset()}
+ if(id==='foam'||id==='soak'){kind=id;rubbed=false;flow=0;again=false;clearFoam();const w0=wide.slice(),d0=dp.slice(),lp=(a,b,k)=>a+(b-a)*k,cl=x=>Math.min(1,Math.max(0,x));
   const act=k=>{for(let i=0;i<nv;i++){dp[i]=d0[i]*(1-(id==='foam'?0:.1)*k);wide[i]=w0[i]*(1-(id==='foam'?0:.06)*k)}uF.value=(id==='foam'?0:.45)*k;sync()};
   tp=.12;ty=-.28;const NX=-3,y0=yaw;
   if(id==='foam'){bottle.visible=true;
