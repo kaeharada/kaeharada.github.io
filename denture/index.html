@@ -69,7 +69,7 @@ footer{max-width:1080px;margin:auto;padding:30px max(5vw,20px) 60px;font-size:14
 <section><h2>夜間の保管</h2><p>入れ歯は乾燥させないことが大切です。洗浄剤につける時間は、製品の指定を守りましょう。指定の時間が寝ている時間より短い場合や、泡タイプを使った場合は、よくすすいでから、水を入れた容器で保管します。</p></section>
 <section><h2>ブラシの交換</h2><p>毛先が開いてきたら、汚れが落ちにくくなるため、交換の目安です。使った後は水でよく流し、乾かして保管します。</p></section>
 </article>
-<footer>洗浄剤の使用方法、使用頻度、併用の可否は、製品の表示に従ってください。分からないことは、かかりつけの歯科医院に相談してください。<br>デンチャープラークは、見やすいように赤紫色に着色して示しています。汚れの付き方と落ち方は説明用で、実測値ではありません。自動で義歯用ブラシを使用する場面は早送りで、実際にはもっと時間をかけて行う必要があります。<br>利益相反　このページの作成者のひとりは、泡タイプ義歯洗浄剤の特許の発明者です。<br>出典 <a href="https://www.denture--care.com">Denture Care Project</a></footer>
+<footer>洗浄剤の使用方法、使用頻度、併用の可否は、製品の表示に従ってください。分からないことは、かかりつけの歯科医院に相談してください。<br>デンチャープラークは、見やすいように赤紫色に着色して示しています。汚れの付き方と落ち方は説明用で、実測値ではありません。義歯ブラシを自動で動かす場面は早送りとなっており、実際にはもっと時間をかけて行う必要があります。<br>利益相反：このページの作成者のひとりは、泡タイプ義歯洗浄剤の特許の発明者です。<br>出典 <a href="https://www.denture--care.com">Denture Care Project</a></footer>
 
 <script src="https://cdn.jsdelivr.net/npm/three@0.147.0/build/three.min.js"></script>
 <script src="mesh30.js"></script>
@@ -190,14 +190,14 @@ const V0=4.4; // かたまりの体積の係数
 const foamLeft=()=>{let a=0,b=0;for(let i=0;i<nv;i+=3){a+=Math.min(1,fm[i]/.4)*area[i];b+=area[i]}return a/b+mounds.reduce((s,d)=>s+d.v,0)*.4};
 // ブラシが泡をすくい、泡のない所へ広げる
 const spread=(p,rad,wear,mm,n)=>{ // mm：動かした距離。その分だけ取って、その分だけ広げる
- if(step!==1||kind!=='foam')return;const cap=tuft==='big'?4200:350,full=i=>.9*(1-.80*worked[i]);
+ if(step!==1||kind!=='foam')return;const cap=tuft==='big'?4200:350,full=i=>.9*(.07+.93*(1-worked[i])**1.3); // こするほど泡はつぶれて減り、最後は少しだけ残る
  // かたまりは崩れて、一部はブラシに付き、残りは周りの床に広がる
  for(const d of mounds)if(d.v>0&&d.m.position.distanceTo(p)<rad*.8+d.size*Math.cbrt(d.v)*.7){const all=V0*d.size**3;
   if(!d.near){d.near=[];d.wa=0;for(let i=0;i<nv;i++){if(d.up?nor[i*3+1]<.15:nor[i*3+1]>-.15)continue;const q=Math.hypot(pos[i*3]-d.m.position.x,pos[i*3+2]-d.m.position.z)/(d.size*1.45);if(q<1){const g=(1-q*q);d.near.push([i,g]);d.wa+=g*area[i]}}}
   let t=Math.min(d.v,mm*.014);if(d.v-t<.10)t=d.v;d.v-=t;let vol=t*all;const a=Math.max(0,Math.min(vol*.5,cap-load));load+=a;vol-=a;for(const [i,g] of d.near)fm[i]=Math.min(1.5,fm[i]+g*vol/d.wa)}
  let need=0;const r2=rad*rad,hit=[];for(let i=0;i<nv;i++){const x=pos[i*3]-p.x,y=pos[i*3+1]-p.y,z=pos[i*3+2]-p.z,q=x*x+y*y+z*z;if(q>r2||nor[i*3]*n.x+nor[i*3+1]*n.y+nor[i*3+2]*n.z<.35)continue; // ブラシの当たっている面だけ
   if(fm[i]>.05)worked[i]=Math.min(1,worked[i]+wear*(1-q/r2));const T=full(i);
-  if(fm[i]>T){const e=(fm[i]-T)*Math.min(.3,mm*.02);fm[i]-=e;if(load<cap)load+=e*area[i]*.8}else{hit.push(i);need+=(T-fm[i])*area[i]}}
+  if(fm[i]>T){const e=(fm[i]-T)*Math.min(.3,mm*.02);fm[i]-=e;if(load<cap)load+=e*area[i]*.8*(1-worked[i])**2}else{hit.push(i);need+=(T-fm[i])*area[i]}}
  if(need>0&&load>0){const k=Math.min(load*.12,need*Math.min(.12,mm*.011))/need;for(const i of hit)fm[i]+=(full(i)-fm[i])*k;load-=need*k}};
 const covered=()=>{let a=0,b=0;for(let i=0;i<nv;i+=3){if(fm[i]>.05||worked[i]>.05)a+=area[i];b+=area[i]}return a/b};
 const glass=new THREE.Group();{const gm=new THREE.MeshPhysicalMaterial({color:0xffffff,transparent:true,opacity:.16,roughness:.02,clearcoat:1,side:2,envMapIntensity:2,depthWrite:false});
@@ -248,7 +248,7 @@ const v3=()=>new THREE.Vector3(),tmp=v3(),tq=new THREE.Quaternion(),tm=new THREE
 // mm：こすった距離。大きな毛束は4〜5回、小さな毛束は3回ほどの往復で落ちる
 function scrub(p,n,f,mm=0){if(step===2)flow+=mm;if(step<2)f=mm*(tuft==='big'?.013:.048);const helped=i=>step===1&&(kind!=='foam'||fm[i]>.05||worked[i]>.05)?1:.45; /* 洗浄剤なしでは落ちにくい */ const r=step<2?(tuft==='big'?13:5.6):13,r2=r*r;
  if(step<2){for(let i=0;i<nv;i++){const x=pos[i*3]-p.x,y=pos[i*3+1]-p.y,z=pos[i*3+2]-p.z,q=x*x+y*y+z*z;if(q>r2||!(wide[i]||dp[i]))continue;if(nor[i*3]*n.x+nor[i*3+1]*n.y+nor[i*3+2]*n.z<-.25)continue;
-   const k=(1-q/r2)*helped(i);wide[i]=Math.max(low(i),wide[i]-f*k);if(step===1)rubbed=true;dp[i]=Math.max(lowd(i),dp[i]-f*k*(tuft==='big'?.7:step===0?.7:1))}spread(p,r,mm*.007,mm,n);sync();checkMarks();if(kind==='foam'&&step===1)setFoam()}
+   const k=(1-q/r2)*helped(i);wide[i]=Math.max(low(i),wide[i]-f*k);if(step===1)rubbed=true;dp[i]=Math.max(lowd(i),dp[i]-f*k*(tuft==='big'?.7:step===0?.7:1))}spread(p,r,mm*.013,mm,n);sync();checkMarks();if(kind==='foam'&&step===1)setFoam()}
  else{for(let i=0;i<nv;i++)if(fm[i]){const x=pos[i*3]-p.x,y=pos[i*3+1]-p.y,z=pos[i*3+2]-p.z;if(x*x+y*y+z*z<r2*1.3)fm[i]=Math.max(0,fm[i]-f*.5)}for(const d of mounds)if(d.v&&d.m.position.distanceTo(p)<r+d.size*.6)d.v=Math.max(0,d.v-f*.4);setFoam()}}
 // 残っている所を探す：近い点をまとめ、丸印を付け、見える向きへ回す
 const left=i=>wide[i]>.16||dp[i]>.25;let marks=[],turnTo=-1;
@@ -289,9 +289,9 @@ function auto(){sweeping=rubbed=true;let A=route(1),Z=route(-1);const slow=step=
  run(step===0?25000:step===1?15000:7600,k=>{const to=Math.min(all,Math.floor(k*all*1.02));if(to>A.length&&!half){half=1;tp=Math.PI*.93;sm=null}
   let last=null;for(;at<to;at++){const i=at<A.length?A[at]:Z[at-A.length],p=tmp.set(pos[i*3],pos[i*3+1],pos[i*3+2]).clone(),n=new THREE.Vector3(nor[i*3],nor[i*3+1],nor[i*3+2]);
    // まとめて落とす
-   if(step<2)wait.push({p,n,g:0});if(step===2){for(let j=0;j<nv;j++)if(fm[j]){const x=pos[j*3]-p.x,y=pos[j*3+1]-p.y,z=pos[j*3+2]-p.z;if(x*x+y*y+z*z<150)fm[j]=Math.max(0,fm[j]-.12)}for(const d of mounds)if(d.v&&d.m.position.distanceTo(p)<12+d.size*.6)d.v=Math.max(0,d.v-.15)}if(step===1&&kind==='foam'&&at%4===0)for(let q=0;q<2;q++)spread(p,tuft==='big'?12:6,.008,1.3,n);last={p,n:stand(n)}}
-  if(last){sm=sm||{p:last.p.clone(),n:last.n.clone()};sm.p.lerp(last.p,.3);sm.n.lerp(last.n,.2).normalize();bt={p:sm.p,n:sm.n};wob+=3;if(step<2){const r=tuft==='big'?9:4.6;for(let q=0;q<wait.length;){const w=wait[q];if(w.p.distanceTo(sm.p)>r+2&&w.g++<9){q++;continue}wait.splice(q,1);for(let j=0;j<nv;j++){if(!wide[j]&&!dp[j])continue;const x=pos[j*3]-w.p.x,y=pos[j*3+1]-w.p.y,z=pos[j*3+2]-w.p.z;if(x*x+y*y+z*z<r*r&&nor[j*3]*w.n.x+nor[j*3+1]*w.n.y+nor[j*3+2]*w.n.z>-.05){wide[j]=Math.max(low(j),wide[j]-slow*(tuft==='big'?.019:.08));dp[j]=Math.max(lowd(j),dp[j]-slow*(tuft==='big'?.015:.065))}}}sync()}if(step===2||kind==='foam')setFoam()}
- },()=>{if(step<2){if(step===1&&kind==='foam'){if(tuft==='big'){for(let i=0;i<nv;i++){worked[i]=Math.max(worked[i],.7);fm[i]=.9*(1-.80*worked[i])}for(const d of mounds)d.v=0}setFoam()}for(let i=0;i<nv;i++){if(tuft==='big'||nar[i]>70)wide[i]=low(i);dp[i]=lowd(i)}sync()}sweeping=false;if(step===2){flow=999;clearFoam()}bt=null;tp=.12})}
+   if(step<2)wait.push({p,n,g:0});if(step===2){for(let j=0;j<nv;j++)if(fm[j]){const x=pos[j*3]-p.x,y=pos[j*3+1]-p.y,z=pos[j*3+2]-p.z;if(x*x+y*y+z*z<150)fm[j]=Math.max(0,fm[j]-.12)}for(const d of mounds)if(d.v&&d.m.position.distanceTo(p)<12+d.size*.6)d.v=Math.max(0,d.v-.15)}if(step===1&&kind==='foam'&&at%4===0)for(let q=0;q<2;q++)spread(p,tuft==='big'?12:6,half?.011:.024,1.3,n);last={p,n:stand(n)}}
+  if(last){sm=sm||{p:last.p.clone(),n:last.n.clone()};sm.p.lerp(last.p,.3);sm.n.lerp(last.n,.2).normalize();bt={p:sm.p,n:sm.n};wob+=3;if(step===1&&kind==='foam'&&tuft==='small')for(let i=0;i<nv;i++)if(fm[i]>0){worked[i]+=Math.max(0,.88-worked[i])*.03;fm[i]=Math.min(fm[i],.9*(.07+.93*(1-worked[i])**1.3))} /* 時間とともに泡も消えていく */ if(step<2){const r=tuft==='big'?9:4.6;for(let q=0;q<wait.length;){const w=wait[q];if(w.p.distanceTo(sm.p)>r+2&&w.g++<9){q++;continue}wait.splice(q,1);for(let j=0;j<nv;j++){if(!wide[j]&&!dp[j])continue;const x=pos[j*3]-w.p.x,y=pos[j*3+1]-w.p.y,z=pos[j*3+2]-w.p.z;if(x*x+y*y+z*z<r*r&&nor[j*3]*w.n.x+nor[j*3+1]*w.n.y+nor[j*3+2]*w.n.z>-.05){wide[j]=Math.max(low(j),wide[j]-slow*(tuft==='big'?.019:.08));dp[j]=Math.max(lowd(j),dp[j]-slow*(tuft==='big'?.015:.065))}}}sync()}if(step===2||kind==='foam')setFoam()}
+ },()=>{if(step<2){if(step===1&&kind==='foam'){if(tuft==='big'){for(let i=0;i<nv;i++){worked[i]=Math.max(worked[i],.8);fm[i]=Math.min(fm[i],.9*(.07+.93*(1-worked[i])**1.3))}for(const d of mounds)d.v=0}setFoam()}for(let i=0;i<nv;i++){if(tuft==='big'||nar[i]>70)wide[i]=low(i);dp[i]=lowd(i)}sync()}sweeping=false;if(step===2){flow=999;clearFoam()}bt=null;tp=.12})}
 $('find').onclick=()=>{if(busy)return;bt=null;tuft='small';showLeft();ui()};
 $('dock').onclick=e=>{const b=e.target.closest('button');if(!b||busy)return;const id=b.id;bt=null;
  if(id==='start')return intro();
@@ -359,7 +359,7 @@ function frame(t){
  for(const m of marks)if(!m.done){const p=den.localToWorld(m.p.clone());m.s.visible=m.n.clone().applyQuaternion(den.quaternion).dot(cam.position.clone().sub(p).normalize())>.12}
  if(need&&vis){need=false;R3.render(scene,cam)}
  if(!window.__stop)requestAnimationFrame(frame)}
-size();setFoam();ui();$('load').remove();range(125);window.__t={left:()=>marks.filter(m=>!m.done).map(m=>{const p=den.localToWorld(m.p.clone()).project(cam),r=cv.getBoundingClientRect();return[r.left+(p.x+1)/2*r.width,r.top+(1-p.y)/2*r.height,m.s.visible,m.done]}),cur:()=>turnTo,rate,amt,spots,frame,R:()=>{need=true;prev=0;pitch=tp;yaw=ty;frame(performance.now())}};requestAnimationFrame(frame);
+size();setFoam();ui();$('load').remove();range(125);window.__t={foamS(){const s=[0,0,0,0,0,0];for(let i=0;i<nv;i++){const k=nor[i*3+1]>0?0:3;s[k]+=area[i];s[k+1]+=area[i]*(fm[i]*patch[i]>.12);s[k+2]+=area[i]*worked[i]}return [s[1]/s[0],s[2]/s[0],s[4]/s[3],s[5]/s[3]].map(x=>+x.toFixed(2)).concat(Math.round(load))},left:()=>marks.filter(m=>!m.done).map(m=>{const p=den.localToWorld(m.p.clone()).project(cam),r=cv.getBoundingClientRect();return[r.left+(p.x+1)/2*r.width,r.top+(1-p.y)/2*r.height,m.s.visible,m.done]}),cur:()=>turnTo,rate,amt,spots,frame,R:()=>{need=true;prev=0;pitch=tp;yaw=ty;frame(performance.now())}};requestAnimationFrame(frame);
 })().catch(e=>{console.error(e);const l=document.getElementById('load');if(l)l.textContent='立体模型を表示できませんでした。説明は下にあります。'});
 </script>
 </body>
