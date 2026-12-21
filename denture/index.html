@@ -22,6 +22,7 @@ a{color:inherit}
 #c{position:absolute;inset:0;width:100%;height:100%;touch-action:none;display:block;cursor:grab}
 #hero h1{position:absolute;left:max(4vw,18px);top:22px;font-size:clamp(20px,2.6vw,30px);line-height:1.4;font-weight:700;pointer-events:none}
 #turn{position:absolute;right:max(4vw,10px);top:14px;padding:0 12px;font-size:16px;text-decoration:underline;text-underline-offset:5px;text-decoration-thickness:1px}
+#home{position:absolute;right:calc(max(4vw,10px) + 78px);top:14px;padding:0 12px;font-size:16px;text-decoration:underline;text-underline-offset:5px;text-decoration-thickness:1px}#home[hidden]{display:none}@media(max-width:520px) and (min-height:451px){#home{top:auto;bottom:146px;right:max(4vw,10px)}}
 #fast{position:absolute;right:max(4vw,18px);top:clamp(64px,6.6vw,76px);margin:0;text-align:right;font-size:14px;line-height:1.6;pointer-events:none}#fast b{display:flex;width:fit-content;margin-left:auto;line-height:1.5;align-items:center;gap:8px;background:#1d2b2c;color:#fff;border-radius:18px;padding:4px 14px;font-size:17px;margin-bottom:4px}#fast svg{width:22px;fill:#fff}#fast[hidden]{display:none}#rate strong{display:block}#find{pointer-events:auto;margin-top:8px;padding:6px 0;min-height:36px;background:none;border:0;border-bottom:1px solid currentColor;font:inherit;color:inherit;cursor:pointer}#find[hidden]{display:none}#rate strong[hidden]{display:none}#rate{position:absolute;left:max(4vw,18px);top:clamp(56px,6.4vw,72px);font-size:16px;line-height:1.3;pointer-events:none}
 #rate #pct{display:grid;grid-template-columns:repeat(5,clamp(25px,3vw,34px));gap:3px 5px;margin:7px 0 0}#rate svg{display:block;width:100%;overflow:visible}#rate .b{fill:#c2185b;stroke:#a3174f;stroke-width:1.2;stroke-linejoin:round;transition:fill-opacity .35s}#rate circle{fill:#fff}#rate .m{fill:none;stroke:#fff;stroke-width:1.5;stroke-linecap:round}#rate .e .b{stroke:#6f8a8b;stroke-dasharray:none}#rate .e circle,#rate .e .m{display:none}#rate #done{font-size:clamp(20px,2.4vw,28px);font-weight:700;color:#a3174f;margin-top:8px}#rate small{display:block;font-size:14px;line-height:1.6}
 #rate b span{font-size:.5em;margin-left:.1em}
@@ -44,7 +45,7 @@ a{color:inherit}
 <div id="kit"><h2>今回使うもの</h2><p>義歯の汚れ<br class="n">（デンチャープラーク）を<br>赤紫色に着色した義歯</p><p>義歯用ブラシ</p><p>義歯洗浄剤<br class="n">（泡タイプ）</p><p>義歯洗浄剤<br>浸漬タイプ（錠剤）</p></div>
 <p id="rate" hidden>赤紫色に着色した汚れの残存度<span id="pct" role="img"></span><strong id="done" hidden>よくできました</strong><button id="find" hidden>残っている所を見る</button></p>
 <p id="fast" hidden><b><svg viewBox="0 0 26 16" aria-hidden="true"><path d="M1 1l11 7-11 7zM13 1l11 7-11 7z"/></svg>早送り中</b>実際には、もっと時間を<br>かけてこする必要がある。</p>
-<button id="turn" hidden>裏返す</button>
+<button id="home" hidden>はじめから</button><button id="turn" hidden>裏返す</button>
 <p id="load">読み込み中</p>
 <p id="cap" aria-live="polite"></p>
 <div id="dock"></div>
@@ -60,7 +61,7 @@ footer{max-width:1080px;margin:auto;padding:30px max(5vw,20px) 60px;font-size:14
 #kit br.n{display:none}@media(max-width:520px){#kit br.n{display:inline}}
 @media(max-width:400px){#rate{max-width:44vw;top:52px;font-size:14px}#fast{font-size:12.5px}#fast b{font-size:15px;padding:3px 11px}#kit p{font-size:12px}#dock button{padding:0 9px;font-size:13.5px}}
 @media(max-width:340px){#kit p{font-size:10.8px}#fast{font-size:11px;right:12px}#rate #pct{grid-template-columns:repeat(5,22px)}}
-.embed{overflow:hidden}.embed #text,.embed footer,.embed #hero h1{display:none}.embed #rate{top:12px}.embed #kit h2{top:14px}@media(max-aspect-ratio:19/20){.embed #dock:has(#start){bottom:24px}.embed #dock:has(#start) #start{font-size:19px;padding:0 40px}.embed #kit h2{top:20px}}@media(max-width:520px) and (max-height:450px){.embed #rate{top:9px;max-width:none;font-size:13px}.embed #rate #pct{grid-template-columns:repeat(10,17px);gap:0 3px;margin-top:4px}.embed #turn{top:auto;bottom:123px;right:4px;font-size:15px}.embed #find{margin-top:0;padding:2px 0;min-height:34px;font-size:13px}.embed #fast{top:50px}.embed #rate #done{font-size:17px;margin-top:3px}.embed #cap{bottom:84px;padding:0 4px;font-size:14px;line-height:1.6}.embed #cap span{display:inline-block;white-space:nowrap}.embed #cap.on{bottom:22px;padding:8px;font-size:13px;white-space:normal;width:max-content;max-width:calc(100% - 12px);box-sizing:border-box}.embed #dock{bottom:21px}.embed #cr{bottom:5px;right:50%;transform:translateX(50%)}.embed #dock:has(#soak) button{padding:0 7px;font-size:13px}}@media(min-width:521px) and (max-height:540px){.embed #kit p{font-size:13px}.embed #cap{bottom:78px;font-size:15px}.embed #dock{bottom:16px}.embed #dock button{font-size:15px}.embed #rate{font-size:14px}.embed #rate #pct{grid-template-columns:repeat(5,23px)}}.embed #hero{height:100vh;height:100svh;min-height:0}
+.embed{overflow:hidden}.embed #text,.embed footer,.embed #hero h1{display:none}.embed #rate{top:12px}.embed #kit h2{top:14px}@media(max-aspect-ratio:19/20){.embed #dock:has(#start){bottom:24px}.embed #dock:has(#start) #start{font-size:19px;padding:0 40px}.embed #kit h2{top:20px}}@media(max-width:520px) and (max-height:450px){.embed #rate{top:9px;max-width:none;font-size:13px}.embed #rate #pct{grid-template-columns:repeat(10,17px);gap:0 3px;margin-top:4px}.embed #turn{top:auto;bottom:123px;right:4px;font-size:15px}.embed #home{top:2px;right:4px;font-size:15px}.embed #find{margin-top:0;padding:2px 0;min-height:34px;font-size:13px}.embed #fast{top:50px}.embed #rate #done{font-size:17px;margin-top:3px}.embed #cap{bottom:84px;padding:0 4px;font-size:14px;line-height:1.6}.embed #cap span{display:inline-block;white-space:nowrap}.embed #cap.on{bottom:22px;padding:8px;font-size:13px;white-space:normal;width:max-content;max-width:calc(100% - 12px);box-sizing:border-box}.embed #dock{bottom:21px}.embed #cr{bottom:5px;right:50%;transform:translateX(50%)}.embed #dock:has(#soak) button{padding:0 7px;font-size:13px}}@media(min-width:521px) and (max-height:540px){.embed #kit p{font-size:13px}.embed #cap{bottom:78px;font-size:15px}.embed #dock{bottom:16px}.embed #dock button{font-size:15px}.embed #rate{font-size:14px}.embed #rate #pct{grid-template-columns:repeat(5,23px)}}.embed #hero{height:100vh;height:100svh;min-height:0}
 </style>
 <script>if(/[?&]embed\b/.test(location.search))document.documentElement.classList.add('embed')</script>
 <article id="text">
@@ -239,11 +240,13 @@ function ui(){
   d=kind?B('big','大きな毛束',0,{p:tuft==='big'})+B('small','小さな毛束',0,{p:tuft==='small'})+B('auto','自動')+B('go','すすぎへ',0,{n:1}):B('foam','泡タイプ')+B('soak','浸漬タイプ（錠剤）')+B('back','ブラシへ戻る')}
  if(step===2){const f=toRinse();c=busy||f>.1?'こすり洗いの後、流水でよくすすぐ':w>.3||n>.3||spots()>.3?'ブラシでこすり残した汚れが、そのまま残る':rem>CLEAN?(kind==='foam'?'細かい所に少し残っている。義歯用ブラシを使うと落ちる':'細かい所に少し残っている。義歯用ブラシを使うと落ちる'):'すすいだ後は乾燥させず、水を入れた容器で保管する';d=B('auto','すすぐ',0,{n:f>.1,d:f<=.02})+(rem>CLEAN&&f<=.02?B('redo','もう一度こする'):'')+B('again','はじめから',0,{n:f<=.1})}
  if(!busy&&step<2&&marks.some(m=>!m.done))c=step?'丸印の所に残っている。小さな毛束でこする':'丸印の所に残っている。小さな毛束でこすり、義歯洗浄剤も使う';
+ $('home').hidden=step<0||step===2||(step===0&&!busy&&w>.97); // すすぎの画面では下に同じボタンがある
  $('fast').hidden=!(busy&&sweeping&&step<2);
  $('done').hidden=rem>CLEAN||step!==2||busy||toRinse()>.1; // すすぎ終わり、汚れも残っていないときだけ出す
  $('find').hidden=busy||step<0||step>1||(step===1&&!rubbed)||!(rem>CLEAN&&rem<10);
  if(c&&!c.endsWith('。'))c+='。';
  if($('cap').textContent!==c)$('cap').replaceChildren(...(c.match(/[^。]+。?/g)||[]).flatMap(x=>x.length>22?x.match(/[^、]+、?/g):[x]).map(x=>{const e=document.createElement('span');e.textContent=x;return e}));if($('dock').dataset.h!==d){$('dock').innerHTML=d;$('dock').dataset.h=d}need=true}
+const restart=()=>{job=null;drag=bt=null;busy=sweeping=spreading=rubbed=again=false;unmark();bottle.visible=brush.visible=blob.visible=glass.visible=false;den.position.set(0,0,0);pump.position.y=0;tp=.12;ty=-.28;step=0;tuft='big';kind=null;flow=0;uF.value=0;clearFoam();reset();ui()};
 const ease=t=>t*t*(3-2*t);
 function run(ms,f,end){if(calm)ms=Math.min(ms,300);busy=true;job={t0:performance.now(),ms,f,end};ui()}
 const v3=()=>new THREE.Vector3(),tmp=v3(),tq=new THREE.Quaternion(),tm=new THREE.Matrix4();
@@ -283,7 +286,7 @@ cv.onpointerdown=e=>{if(busy||step<0)return;cv.setPointerCapture(e.pointerId);co
 cv.onpointermove=e=>{if(busy||step<0)return;if(drag&&!drag.rub){ty+=(e.clientX-drag.x)*.008;tp+=(e.clientY-drag.y)*.008;drag.x=e.clientX;drag.y=e.clientY;need=true;return}
  const h=(step!==1||brushing())&&pick(e);cv.style.cursor=h?'none':'grab';if(h){if(drag){const d=drag.last?drag.last.distanceTo(h.p):0,n=Math.min(6,Math.ceil(d/4)||1);for(let i=1;i<=n;i++)scrub(drag.last?tmp.lerpVectors(drag.last,h.p,i/n):h.p,h.n,.24,d/n);drag.last=h.p;wob+=d}place(h.p,h.n)}else if(!drag)bt=null;need=true};
 cv.onpointerup=cv.onpointercancel=()=>{if(drag){drag=null;ui()}};cv.onpointerleave=()=>{if(!drag&&!busy)bt=null;need=true};
-$('turn').onclick=()=>{tp=Math.cos(tp)>0?Math.PI*.93:.12;need=true};
+$('home').onclick=restart;$('turn').onclick=()=>{tp=Math.cos(tp)>0?Math.PI*.93:.12;need=true};
 // 自動の経路
 const route=side=>{const c=[];for(let i=0;i<nv;i+=37)if((side>0?nor[i*3+1]>.15:nor[i*3+1]<.15)&&(thick[i]>50||deep[i]>90||step===2||(step===1&&kind==='foam'&&tuft==='big'))&&(tuft==='big'||step===2||nar[i]>70))c.push(i);
  const key=i=>{const a=Math.atan2(pos[i*3],pos[i*3+2]+12);return Math.round(a/.22)*100+(Math.round(a/.22)%2?1:-1)*Math.hypot(pos[i*3],pos[i*3+2]+12)};return c.sort((a,b)=>key(a)-key(b))};
@@ -303,7 +306,7 @@ $('dock').onclick=e=>{const b=e.target.closest('button');if(!b||busy)return;cons
  if(id==='redo'){step=1;flow=0;again=true;tuft='small';rubbed=true;worked.fill(.5);showLeft();return ui()}
  if(id==='back')step=0;
  if(id==='go'){step++;if(step===1)kind=null;if(step===2){glass.visible=false}}
- if(id==='again'){step=0;again=false;tuft='big';kind=null;uF.value=0;clearFoam();reset()}
+ if(id==='again')return restart();
  if(id==='foam'||id==='soak'){kind=id;rubbed=false;flow=0;again=false;clearFoam();const w0=wide.slice(),d0=dp.slice(),lp=(a,b,k)=>a+(b-a)*k,cl=x=>Math.min(1,Math.max(0,x));
   const act=k=>{for(let i=0;i<nv;i++){dp[i]=d0[i]*(1-(id==='foam'?0:.1)*k);wide[i]=w0[i]*(1-(id==='foam'?0:.06)*k)}uF.value=(id==='foam'?0:.45)*k;sync()};
   tp=.12;ty=-.28;const NX=-3,y0=yaw;
